@@ -9,9 +9,9 @@ export const webApplication: LandingContent = {
   slug: "web-application",
   schemaType: "Web application development",
   navTitle: { en: "Web app development", fa: "طراحی وب‌اپلیکیشن", ar: "تطوير تطبيقات الويب" },
-  keywords: { en: ["web application development", "custom web app development", "customer portal development", "dashboard development", "booking system development"], fa: ["طراحی وب اپلیکیشن", "طراحی پنل کاربری", "طراحی داشبورد مدیریتی", "طراحی سامانه نوبت دهی", "هزینه طراحی وب اپلیکیشن"], ar: ["تطوير تطبيقات الويب", "تصميم تطبيق ويب", "تطوير بوابة العملاء", "تصميم لوحة تحكم", "نظام حجز مواعيد"] },
+  keywords: { en: ["web application development", "custom web app development", "customer portal development", "dashboard development", "booking system development"], fa: ["طراحی وب اپلیکیشن", "طراحی سامانه اختصاصی", "طراحی پرتال مشتری", "طراحی سامانه نوبت دهی", "هزینه طراحی وب اپلیکیشن"], ar: ["تطوير تطبيقات الويب", "تصميم تطبيق ويب", "تطوير بوابة العملاء", "تصميم لوحة تحكم", "نظام حجز مواعيد"] },
   includedTitle: { en: "What we build in web application development", fa: "آنچه در طراحی وب اپلیکیشن می‌سازیم", ar: "ما نبنيه في تطوير تطبيقات الويب" },
-  guides: { fa: [{"title": "راهنمای طراحی وب اپلیکیشن: پنل، داشبورد و سامانه", "href": "/fa/blog/طراحی-وب-اپلیکیشن"}] },
+  guides: { fa: [{"title": "راهنمای طراحی وب اپلیکیشن: پنل، داشبورد و سامانه", "href": "/fa/blog/طراحی-وب-اپلیکیشن"}, {"title": "هزینه طراحی اپلیکیشن ۱۴۰۵: PWA یا نیتیو؟", "href": "/fa/blog/هزینه-طراحی-اپلیکیشن"}] },
   seoTitle: {
     en: "Web Application Development: Portals & Dashboards",
     fa: "طراحی وب‌اپلیکیشن، پنل و داشبورد اختصاصی",

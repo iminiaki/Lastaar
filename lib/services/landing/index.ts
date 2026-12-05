@@ -8,6 +8,11 @@ import { healthcare, manufacturing, realEstate } from "./industries"
 import { multilingualWebsite } from "./multilingual-website"
 import { webApplication } from "./web-application"
 import { websiteAudit } from "./website-audit"
+import { adminPanel } from "./admin-panel"
+import { lmsWebsite } from "./lms-website"
+import { threeDWebsite } from "./3d-website"
+import { webDesignTehran } from "./web-design-tehran"
+import { wordpressWebsite } from "./wordpress-website"
 
 /** Order matters: it is the order of the hub links and related cards. */
 export const landingContents: LandingContent[] = [
@@ -15,6 +20,11 @@ export const landingContents: LandingContent[] = [
   ecommerceWebsite,
   webApplication,
   multilingualWebsite,
+  wordpressWebsite,
+  adminPanel,
+  lmsWebsite,
+  threeDWebsite,
+  webDesignTehran,
   websiteAudit,
   manufacturing,
   healthcare,
