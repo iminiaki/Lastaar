@@ -14,6 +14,7 @@ import {
   JsonLd,
 } from "@/lib/seo-schema"
 import {
+  formatPrice,
   getStartingPrice,
   localize,
   localizeList,
@@ -127,56 +128,74 @@ export default async function ServicesPage({ params }: Params) {
       <section className="mt-16" aria-labelledby="services-list">
         <SectionHeading id="services-list" title={localize(hub.servicesTitle, locale)} />
         <RevealOnScroll staggerChildren>
-          <div className="grid gap-5 md:grid-cols-2">
-            {serviceContents.map((service) => {
+          <div className="grid gap-6 md:grid-cols-2">
+            {serviceContents.map((service, index) => {
               const href = `${base}/services/${service.slug}`
               const image = services.find((s) => s.slug === service.slug)?.image
+              const number = new Intl.NumberFormat(locale === "fa" ? "fa-IR" : "en", { minimumIntegerDigits: 2 }).format(index + 1)
               return (
-                <article key={service.slug} className="flex flex-col overflow-hidden rounded-3xl border bg-card/60" data-animate>
-                  <Link href={href} tabIndex={-1} aria-hidden className="relative block aspect-[16/7] overflow-hidden border-b bg-[radial-gradient(circle_at_75%_40%,hsl(var(--primary)/0.35),transparent_55%),linear-gradient(135deg,#0b0b2e,#1a0b3d)]">
+                <article
+                  key={service.slug}
+                  data-animate
+                  className="group relative isolate flex flex-col overflow-hidden rounded-[1.75rem] border bg-card shadow-sm transition duration-300 hover:-translate-y-1 hover:border-brand-purple/35 hover:shadow-[0_32px_70px_-32px_rgb(163_0_152/0.55)]"
+                >
+                  {/* Media */}
+                  <div className="relative aspect-[16/8] overflow-hidden bg-[linear-gradient(135deg,#0b0b2e,#1a0b3d)] [mask-image:linear-gradient(to_bottom,black_45%,transparent)]">
                     {service.heroImage ? (
                       <Image
                         src={service.heroImage}
                         alt={service.heroAlt ? localize(service.heroAlt, locale) : ""}
                         fill
                         sizes="(max-width: 768px) 100vw, 600px"
-                        className="object-cover object-[80%_center] transition-transform duration-500 hover:scale-[1.03]"
+                        className="object-cover object-[80%_center] transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                       />
                     ) : image ? (
                       <Image src={image} alt="" width={120} height={120} className="absolute left-1/2 top-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 object-contain" />
                     ) : null}
-                  </Link>
-                  <div className="flex flex-1 flex-col p-6 md:p-8">
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <h3 className="text-2xl font-semibold tracking-tight">
-                        <Link href={href} className="hover:text-primary">
-                          {navTitle(service.slug, locale)}
-                        </Link>
-                      </h3>
-                      <p className="mt-1 text-sm font-medium text-fuchsia-700 dark:text-fuchsia-300">{getStartingPrice(service, locale)}</p>
-                    </div>
+                    <span className="absolute start-5 top-5 rounded-full bg-black/45 px-3 py-1 text-xs font-semibold tracking-wider text-white ring-1 ring-white/15 backdrop-blur-md">
+                      {number}
+                    </span>
                   </div>
-                  <p className="mt-4 text-sm leading-7 text-muted-foreground">{localize(service.intro, locale)}</p>
-                  <ul className="mt-5 grid flex-1 gap-2 text-sm">
-                    {localizeList(service.hubPoints, locale).map((point) => (
-                      <li key={point} className="flex gap-2">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <Button asChild size="sm">
-                      <Link href={href}>
-                        {t.viewService}
-                        <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+
+                  {/* Body */}
+                  <div className="relative -mt-6 md:-mt-10 flex flex-1 flex-col px-6 pb-6 md:px-8 md:pb-8">
+                    <h3 className="text-2xl font-bold tracking-tight md:text-[1.7rem]">
+                      <Link href={href} className="outline-none after:absolute after:inset-0 after:content-['']">
+                        {navTitle(service.slug, locale)}
                       </Link>
-                    </Button>
-                    <Button asChild size="sm" variant="outline">
-                      <Link href={`${href}#pricing`}>{t.pricing}</Link>
-                    </Button>
-                  </div>
+                    </h3>
+                    <p className="mt-3 text-sm leading-7 text-muted-foreground">{localize(service.intro, locale)}</p>
+
+                    <ul className="mb-7 mt-5 flex flex-wrap gap-2">
+                      {localizeList(service.hubPoints, locale).map((point) => (
+                        <li
+                          key={point}
+                          className="inline-flex items-center gap-1.5 rounded-full border bg-muted/50 px-3 py-1.5 text-xs font-medium text-foreground/85"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-brand-accent" />
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* Footer */}
+                    <div className="mt-auto flex flex-wrap items-end justify-between gap-4 border-t pt-5">
+                      <div>
+                        <p className="text-xs text-muted-foreground">{t.from}</p>
+                        <p className="mt-0.5 text-lg font-bold text-brand-accent">{formatPrice(service.startingUsd, locale)}</p>
+                      </div>
+                      <div className="relative z-10 flex flex-wrap items-center gap-2">
+                        <Button asChild size="sm" variant="outline">
+                          <Link href={`${href}#pricing`}>{t.pricing}</Link>
+                        </Button>
+                        <Button asChild size="sm">
+                          <Link href={href}>
+                            {t.viewService}
+                            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
+                          </Link>
+                        </Button>
+                      </div>
+                    </div>
                   </div>
                 </article>
               )
