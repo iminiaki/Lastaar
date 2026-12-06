@@ -9,9 +9,9 @@ export const webDevelopment: ServiceContent = {
     ar: "خدمات تصميم وتطوير المواقع",
   },
   metaDescription: {
-    en: "Custom websites and web apps built with Next.js: fast, multilingual (English, Persian, Arabic) and SEO-ready. Plans from {usd:1500} or {usd:149}/month.",
-    fa: "طراحی سایت حرفه‌ای و توسعه وب‌اپ با Next.js؛ سریع، چندزبانه و آماده سئو. پلن‌ها از {usd:1500} یا ماهانه {usd:149}. همین حالا پروپوزال رایگان بگیرید.",
-    ar: "تصميم وتطوير مواقع وتطبيقات ويب بـ Next.js: سريعة ومتعددة اللغات وجاهزة لـ SEO. الباقات من {usd:1500} أو {usd:149} شهرياً. احصل على عرض مجاني.",
+    en: "Custom websites and web apps on the stack your project needs (WordPress, Laravel, React, Next.js): fast, multilingual (English, Persian, Arabic) and SEO-ready. Plans from {usd:1500} or {usd:149}/month.",
+    fa: "طراحی سایت حرفه‌ای و وب‌اپ با فناوری متناسب پروژه (وردپرس، لاراول، React، Next.js)؛ سریع، چندزبانه و آماده سئو. پلن‌ها از {usd:1500} یا ماهانه {usd:149}. همین حالا پروپوزال رایگان بگیرید.",
+    ar: "تصميم وتطوير مواقع وتطبيقات ويب بالتقنية التي يحتاجها مشروعك (ووردبريس، Laravel، React، Next.js): سريعة ومتعددة اللغات وجاهزة لـ SEO. الباقات من {usd:1500} أو {usd:149} شهرياً. احصل على عرض مجاني.",
   },
   h1: {
     en: "Web Development Services for Fast, Multilingual Websites",
@@ -48,15 +48,15 @@ export const webDevelopment: ServiceContent = {
   overview: {
     en: [
       "Slow pages, templates that break in right-to-left languages and sites search engines can't read quietly cost you leads every day. Visitors leave before the page finishes loading, and a site that only works well in one language closes the door on every other market.",
-      "We build on a modern stack (Next.js, React and a headless CMS), so your site is fast by default, easy for your team to edit, and structured for both Google and AI answer engines from day one. Technical SEO, structured data, analytics and conversion tracking are part of every build, not paid extras.",
+      "We choose the stack for each project instead of forcing one tool: WordPress or Laravel when they fit, React, Next.js, Node.js or NestJS when speed and scale matter, with Payload or another CMS your team can edit. Either way your site is fast by default, easy for your team to edit, and structured for both Google and AI answer engines from day one. Technical SEO, structured data, analytics and conversion tracking are part of every build, not paid extras.",
     ],
     fa: [
       "صفحات کند، قالب‌هایی که در زبان‌های راست‌به‌چپ به‌هم می‌ریزند و سایت‌هایی که موتورهای جستجو نمی‌توانند درست بخوانند، هر روز بی‌صدا مشتری‌هایتان را از بین می‌برند. بازدیدکننده قبل از کامل شدن بارگذاری صفحه می‌رود و سایتی که فقط در یک زبان خوب کار می‌کند، در را روی بازارهای دیگر می‌بندد.",
-      "ما روی استک مدرن (Next.js، React و CMS هدلس) کار می‌کنیم تا سایت شما به‌طور پیش‌فرض سریع باشد، تیم شما به‌راحتی محتوایش را ویرایش کند و از روز اول برای گوگل و موتورهای پاسخ هوش مصنوعی ساختار درستی داشته باشد. سئوی فنی، داده‌های ساختاریافته، آنالیتیکس و ردیابی تبدیل بخشی از همه پروژه‌هاست، نه هزینه اضافه.",
+      "فناوری را بر اساس نیاز هر پروژه انتخاب می‌کنیم، نه یک ابزار ثابت برای همه: وردپرس یا لاراول وقتی کافی است، React، Next.js، Node.js یا NestJS وقتی سرعت و مقیاس مهم است، با Payload یا CMS دیگری که تیمتان راحت ویرایش کند. نتیجه در هر حالت سایتی است که به‌طور پیش‌فرض سریع باشد، تیم شما به‌راحتی محتوایش را ویرایش کند و از روز اول برای گوگل و موتورهای پاسخ هوش مصنوعی ساختار درستی داشته باشد. سئوی فنی، داده‌های ساختاریافته، آنالیتیکس و ردیابی تبدیل بخشی از همه پروژه‌هاست، نه هزینه اضافه.",
     ],
     ar: [
       "الصفحات البطيئة والقوالب التي تتعطل في اللغات التي تُكتب من اليمين إلى اليسار والمواقع التي لا تستطيع محركات البحث قراءتها تُفقدك عملاء كل يوم دون أن تلاحظ. يغادر الزائر قبل اكتمال تحميل الصفحة، والموقع الذي يعمل جيداً بلغة واحدة فقط يغلق الباب أمام بقية الأسواق.",
-      "نعمل بتقنيات حديثة (Next.js وReact ونظام إدارة محتوى Headless) ليكون موقعك سريعاً افتراضياً، وسهل التحرير لفريقك، ومهيأً لـ Google ومحركات الإجابة بالذكاء الاصطناعي منذ اليوم الأول. تحسين SEO التقني والبيانات المنظمة والتحليلات وتتبع التحويلات جزء من كل مشروع، وليست إضافات مدفوعة.",
+      "نختار التقنية حسب كل مشروع بدلاً من فرض أداة واحدة: ووردبريس أو Laravel عندما يكفيان، وReact وNext.js وNode.js وNestJS عندما تهم السرعة والتوسع، مع Payload أو نظام إدارة محتوى آخر يسهل على فريقك. والنتيجة موقع سريع افتراضياً، وسهل التحرير لفريقك، ومهيأً لـ Google ومحركات الإجابة بالذكاء الاصطناعي منذ اليوم الأول. تحسين SEO التقني والبيانات المنظمة والتحليلات وتتبع التحويلات جزء من كل مشروع، وليست إضافات مدفوعة.",
     ],
   },
   included: [
@@ -231,7 +231,7 @@ export const webDevelopment: ServiceContent = {
     fa: "گزینه ماهانه: به‌جای پرداخت یک‌جا، مبلغ ثابت ماهانه با قرارداد ۱۲ ماهه پرداخت کنید که هاست، نگهداری و پشتیبانی را شامل می‌شود. هر زبان اضافه ۳۰٪ به قیمت ساخت اضافه می‌کند.",
     ar: "الخيار الشهري: ادفع رسوماً شهرية ثابتة بدلاً من الدفعة الواحدة، بعقد لمدة 12 شهراً يشمل الاستضافة والصيانة والدعم. كل لغة إضافية تضيف 30% إلى سعر البناء.",
   },
-  tools: ["Next.js", "React", "TypeScript", "Payload CMS", "WordPress", "Tailwind CSS", "PostgreSQL", "Docker", "Google Search Console", "Google Analytics 4"],
+  tools: ["WordPress", "PHP", "Laravel", "React", "TypeScript", "Next.js", "Vanilla JS", "Node.js", "NestJS", "Payload CMS", "Emdash", "PostgreSQL", "MySQL", "Docker"],
   portfolioCategories: ["website", "ecommerce", "Web Design"],
   reviewNames: ["Dr Ramin Ajami", "Sepehr Rajabi", "Saman Nooraei"],
   faqs: [

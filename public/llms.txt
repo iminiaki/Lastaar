@@ -7,6 +7,7 @@ English pages are at the root (`/services`); Persian and Arabic use `/fa` and `/
 ## Key facts
 
 - What: web development, UI/UX and brand design, SEO/AEO/GEO, Google and Meta ad campaigns
+- Technology: chosen per client, not one fixed stack: WordPress, PHP, Laravel, React, TypeScript, Next.js, vanilla JS, Node.js, NestJS, Payload, Emdash
 - Founded in 2020; 60+ websites, online stores and web apps delivered
 - Languages: English, Persian and Arabic, including right-to-left websites
 - Headquarters: No. 50, Mousavi St., Heravi, Tehran, Iran. Other listed offices: Muscat, Oman and Menlo Park, USA
@@ -15,10 +16,11 @@ English pages are at the root (`/services`); Persian and Arabic use `/fa` and `/
 
 ## Services
 
-- [Web Development](https://lastaar.com/services/web-development): Websites and web apps built with Next.js; from $1,500 or $149/month
+- [Web Development](https://lastaar.com/services/web-development): Websites and web apps on the stack each project needs (WordPress, PHP/Laravel, React, Next.js, Node.js/NestJS and more); from $1,500 or $149/month
 - [Design](https://lastaar.com/services/design): UI/UX, brand identity, graphic and motion design; from $900
 - [SEO, AEO and GEO](https://lastaar.com/services/seo-aeo-geo): Search, answer-engine and AI-search optimization; audit $700, monthly from $1,200
 - [Ad Campaigns](https://lastaar.com/services/ad-campaigns): Google and Meta ads management; setup from $600, ad spend paid directly to the platforms
+- Specialised: [Corporate websites](https://lastaar.com/services/corporate-website), [Online stores](https://lastaar.com/services/ecommerce-website), [Web apps](https://lastaar.com/services/web-application), [Admin panels and dashboards](https://lastaar.com/services/admin-panel), [LMS and course websites](https://lastaar.com/services/lms-website), [3D and cinematic websites](https://lastaar.com/services/3d-website), [WordPress websites](https://lastaar.com/services/wordpress-website), [Multilingual websites](https://lastaar.com/services/multilingual-website), [Web design in Tehran](https://lastaar.com/services/web-design-tehran)
 - [All services and pricing](https://lastaar.com/services): Overview and comparison
 
 ## Main pages
