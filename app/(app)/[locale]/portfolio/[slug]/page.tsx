@@ -6,6 +6,7 @@ import { getDictionary, isRTL, type Locale } from "@/lib/i18n"
 import { RevealOnScroll } from "@/components/gsap/reveal"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { BrandCta } from "@/components/blog/post-cta"
 import { RichText } from "@payloadcms/richtext-lexical/react"
 import { findPortfolioBySlug } from "@/lib/payload-queries"
 import { buildPageMetadata } from "@/lib/metadata"
@@ -286,19 +287,13 @@ export default async function PortfolioDetail({
       </div>
 
       <RevealOnScroll className="mt-10">
-        <section className="relative overflow-hidden rounded-3xl border bg-card/70 p-6 shadow-sm backdrop-blur md:p-8">
-          <div aria-hidden className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/15 blur-3xl" />
-          <div className="relative max-w-2xl">
-            <h2 className="text-2xl font-semibold">{t.ctaTitle}</h2>
-            <p className="mt-3 text-sm leading-7 text-muted-foreground">{t.ctaBody}</p>
-            <Button asChild className="mt-6">
-              <Link href={localeHref(locale, `/contact`)}>
-                {dict.hero.ctaPrimary}
-                <ArrowRight className={`h-4 w-4 ${rtl ? "rotate-180" : ""}`} />
-              </Link>
-            </Button>
-          </div>
-        </section>
+        <BrandCta
+          locale={locale}
+          title={t.ctaTitle}
+          body={t.ctaBody}
+          primary={{ href: localeHref(locale, "/contact"), label: dict.hero.ctaPrimary }}
+          secondary={{ href: localeHref(locale, "/portfolio"), label: t.viewPortfolio }}
+        />
       </RevealOnScroll>
     </main>
   )

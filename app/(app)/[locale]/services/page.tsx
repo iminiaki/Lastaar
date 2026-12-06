@@ -5,6 +5,7 @@ import { getDictionary, isLocale, isRTL, type Locale } from "@/lib/i18n"
 import { services } from "@/lib/content"
 import { RevealOnScroll } from "@/components/gsap/reveal"
 import { Button } from "@/components/ui/button"
+import { BrandCta } from "@/components/blog/post-cta"
 import { buildPageMetadata } from "@/lib/metadata"
 import {
   buildBreadcrumbSchema,
@@ -324,18 +325,13 @@ export default async function ServicesPage({ params }: Params) {
 
       {/* CTA */}
       <RevealOnScroll className="mt-16">
-        <section className="relative overflow-hidden rounded-3xl border bg-primary p-6 text-primary-foreground shadow-lg md:p-8">
-          <div aria-hidden className="absolute -right-20 -top-20 h-56 w-56 rounded-full bg-white/20 blur-3xl" />
-          <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h2 className="text-2xl font-semibold">{localize(hub.cta.title, locale)}</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-7 text-primary-foreground/80">{localize(hub.cta.body, locale)}</p>
-            </div>
-            <Button asChild variant="secondary" className="shrink-0">
-              <Link href={`${base}/contact`}>{t.getProposal}</Link>
-            </Button>
-          </div>
-        </section>
+        <BrandCta
+          locale={locale}
+          title={localize(hub.cta.title, locale)}
+          body={localize(hub.cta.body, locale)}
+          primary={{ href: `${base}/contact`, label: t.getProposal }}
+          secondary={{ href: "#prices", label: t.seePlans }}
+        />
       </RevealOnScroll>
     </div>
   )
