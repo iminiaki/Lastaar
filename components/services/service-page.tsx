@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, Wrench } from "lucide-react"
 import { getDictionary, isRTL, type Locale } from "@/lib/i18n"
 import { RevealOnScroll } from "@/components/gsap/reveal"
 import { Button } from "@/components/ui/button"
+import { BrandCta } from "@/components/blog/post-cta"
 import { JsonLd } from "@/lib/seo-schema"
 import { getStartingPrice, localize, localizeList, serviceUi, type ServiceContent } from "@/lib/services"
 import { FaqList, PlanGrid, ReviewCards, SectionHeading, ServicePortfolio } from "@/components/services/service-sections"
@@ -253,18 +254,13 @@ export async function ServicePageView({
 
       {/* CTA */}
       <RevealOnScroll className="mt-16">
-        <section className="relative overflow-hidden rounded-3xl border bg-primary p-6 text-primary-foreground shadow-lg md:p-8">
-          <div aria-hidden className="absolute -right-20 -top-20 h-56 w-56 rounded-full bg-white/20 blur-3xl" />
-          <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h2 className="text-2xl font-semibold">{localize(service.cta.title, locale)}</h2>
-              <p className="mt-2 max-w-2xl text-sm leading-7 text-primary-foreground/80">{localize(service.cta.body, locale)}</p>
-            </div>
-            <Button asChild variant="secondary" className="shrink-0">
-              <Link href={contactHref}>{t.getProposal}</Link>
-            </Button>
-          </div>
-        </section>
+        <BrandCta
+          locale={locale}
+          title={localize(service.cta.title, locale)}
+          body={localize(service.cta.body, locale)}
+          primary={{ href: contactHref, label: t.getProposal }}
+          secondary={{ href: "#pricing", label: t.seePlans }}
+        />
       </RevealOnScroll>
     </div>
   )

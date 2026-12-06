@@ -44,8 +44,24 @@ const COPY: Record<Locale, Copy> = {
   },
 }
 
-/** Call-to-action card shown at the end of a blog post. */
-export function PostCta({ locale }: { locale: Locale }) {
+type CtaLink = { href: string; label: string }
+
+/** Gradient call-to-action card (blog posts, services, portfolio). */
+export function BrandCta({
+  locale,
+  title,
+  highlight,
+  body,
+  primary,
+  secondary,
+}: {
+  locale: Locale
+  title: string
+  highlight?: string
+  body: string
+  primary: CtaLink
+  secondary?: CtaLink
+}) {
   const t = COPY[locale] ?? COPY.en
   return (
     // Gradient hairline border: a 1px padded wrapper behind the card.
@@ -69,7 +85,7 @@ export function PostCta({ locale }: { locale: Locale }) {
         />
 
         <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
-          <div className="max-w-xl">
+          <div>
             <div className="flex items-center gap-3">
               <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-[#1e1b6b] to-[#a30098] text-white shadow-md shadow-[#a30098]/25">
                 <MessagesSquare className="size-5" />
@@ -80,12 +96,17 @@ export function PostCta({ locale }: { locale: Locale }) {
             </div>
 
             <h2 className="mt-5 text-balance text-2xl font-bold leading-snug tracking-tight sm:text-3xl">
-              {t.title}{" "}
-              <span className="bg-gradient-to-r from-[#1e1b6b] to-[#a30098] bg-clip-text text-transparent rtl:bg-gradient-to-l dark:from-[#8d88ff] dark:to-[#e04ad6]">
-                {t.highlight}
-              </span>
+              {title}
+              {highlight ? (
+                <>
+                  {" "}
+                  <span className="bg-gradient-to-r from-[#1e1b6b] to-[#a30098] bg-clip-text text-transparent rtl:bg-gradient-to-l dark:from-[#8d88ff] dark:to-[#e04ad6]">
+                    {highlight}
+                  </span>
+                </>
+              ) : null}
             </h2>
-            <p className="mt-3 text-pretty text-sm leading-7 text-muted-foreground sm:text-base">{t.body}</p>
+            <p className="mt-3 text-pretty text-sm leading-7 text-muted-foreground sm:text-base">{body}</p>
 
             <ul className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-x-5">
               {t.points.map((point) => (
@@ -101,17 +122,34 @@ export function PostCta({ locale }: { locale: Locale }) {
 
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col lg:items-stretch">
             <Button asChild size="lg" className="group px-7">
-              <Link href={localeHref(locale, "/contact")}>
-                {t.primary}
+              <Link href={primary.href}>
+                {primary.label}
                 <ArrowRight className="transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="px-7">
-              <Link href={localeHref(locale, "/portfolio")}>{t.secondary}</Link>
-            </Button>
+            {secondary ? (
+              <Button asChild size="lg" variant="outline" className="px-7">
+                <Link href={secondary.href}>{secondary.label}</Link>
+              </Button>
+            ) : null}
           </div>
         </div>
       </div>
     </aside>
+  )
+}
+
+/** Call-to-action card shown at the end of a blog post. */
+export function PostCta({ locale }: { locale: Locale }) {
+  const t = COPY[locale] ?? COPY.en
+  return (
+    <BrandCta
+      locale={locale}
+      title={t.title}
+      highlight={t.highlight}
+      body={t.body}
+      primary={{ href: localeHref(locale, "/contact"), label: t.primary }}
+      secondary={{ href: localeHref(locale, "/portfolio"), label: t.secondary }}
+    />
   )
 }
