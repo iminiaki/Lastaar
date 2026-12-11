@@ -21,7 +21,7 @@ export function Navbar({
   megaMenu,
 }: {
   locale: Locale
-  nav: { home: string; about: string; services: string; portfolio: string; blog: string; contact: string; nextaar: string; }
+  nav: { home: string; about: string; services: string; portfolio: string; blog: string; contact: string; lastaar: string; }
   megaMenu: MegaMenuService[]
 }) {
   const base = localePrefix(locale)
@@ -292,7 +292,7 @@ export function Navbar({
               <div className="p-4 border-b flex items-center justify-between">
                 <Link href={home} className="flex items-center gap-2">
                   <Image src="/lastaar-logo.png" alt="Lastaar" width={40} height={40} />
-                  <span className="font-semibold">{nav.nextaar}</span>
+                  <span className="font-semibold">{nav.lastaar}</span>
                 </Link>
                 <SheetClose className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary  top-4 ltr:right-4 rtl:left-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
           <XIcon className="size-4" />

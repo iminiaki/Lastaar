@@ -35,7 +35,7 @@ async function uploadScreenshot(payload: any, website: string, alt: string) {
     return undefined
   }
 
-  const tempDir = path.join(os.tmpdir(), "nextaar-portfolio-import")
+  const tempDir = path.join(os.tmpdir(), "lastaar-portfolio-import")
   await mkdir(tempDir, { recursive: true })
   const filePath = path.join(tempDir, filename)
 

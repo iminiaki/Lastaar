@@ -1,4 +1,4 @@
-# Multi-stage build for the Nextaar (Next.js 15 + Payload 3) app.
+# Multi-stage build for the Lastaar (Next.js 15 + Payload 3) app.
 #
 # Built by GitHub Actions (.github/workflows/deploy.yml) on every push to main:
 # linux/amd64, pushed to ghcr.io/iminiaki/nextaar, and the VPS pulls it. The VPS

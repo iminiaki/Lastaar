@@ -30,7 +30,7 @@ type Dict = {
     portfolio: string
     blog: string
     contact: string
-    nextaar: string
+    lastaar: string
     enLangName: string
     faLangName: string
     arLangName: string
@@ -188,7 +188,7 @@ const dictionaries: Record<Locale, Dict> = {
       portfolio: "Portfolio",
       blog: "Blog",
       contact: "Contact",
-      nextaar: "Lastaar",
+      lastaar: "Lastaar",
       enLangName: "English",
       faLangName: "Persian",
       arLangName: "Arabic",
@@ -691,7 +691,7 @@ const dictionaries: Record<Locale, Dict> = {
       portfolio: "نمونه کارها",
       blog: "بلاگ",
       contact: "تماس",
-      nextaar: "لستار",
+      lastaar: "لستار",
       enLangName: "انگلیسی",
       faLangName: "فارسی",
       arLangName: "عربی",
@@ -1191,7 +1191,7 @@ const dictionaries: Record<Locale, Dict> = {
       portfolio: "الأعمال",
       blog: "المدونة",
       contact: "اتصل",
-      nextaar: "لستار",
+      lastaar: "لستار",
       enLangName: "إنجليزي",
       faLangName: "الفارسية",
       arLangName: "عربي",
