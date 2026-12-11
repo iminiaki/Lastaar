@@ -1,5 +1,13 @@
 # Deploying Nextaar — PRODUCTION AS-BUILT (2026-07-26)
 
+> **Naming (2026-12-11):** the repo and local project were renamed Nextaar → Lastaar.
+> The server still uses the old names (`/srv/nextaar`, `nextaar-app`, `nextaar-db`,
+> `nextaar-deploy.timer`, image `ghcr.io/iminiaki/nextaar`), and `deploy.yml` pins
+> that image name so deploys keep working. Rename them on the server in one go
+> before changing the pin. A separate English-only project now uses the name
+> `iminiaki/Nextaar`; it must never publish to `ghcr.io/iminiaki/nextaar`.
+
+
 Live at **https://lastaar.com** (and `www`), HTTP 200 with a valid Let's Encrypt
 cert. Cut over from the SabinServer cPanel host on 2026-07-26.
 

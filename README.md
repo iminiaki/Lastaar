@@ -1,4 +1,4 @@
-# Nextaar - Next.js Application with Payload CMS and PostgreSQL
+# Lastaar - Next.js Application with Payload CMS and PostgreSQL
 
 A modern, multilingual web application built with Next.js 15, Payload CMS, and PostgreSQL.
 
@@ -27,7 +27,7 @@ Before running the application, ensure you have the following installed:
 
 ```bash
 git clone <repository-url>
-cd Nextaar
+cd Lastaar
 ```
 
 ### 2. Install Dependencies
@@ -48,7 +48,7 @@ Create a `.env.local` file in the root directory with the following variables:
 
 ```env
 # Database Configuration
-DATABASE_URI=postgresql://nextaar:nextaar@localhost:5432/nextaar
+DATABASE_URI=postgresql://lastaar:lastaar@localhost:5432/lastaar
 
 # Payload CMS Secret (generate a secure random string)
 PAYLOAD_SECRET=your-secret-key-here-min-32-chars
@@ -83,9 +83,9 @@ docker-compose logs postgres
 The PostgreSQL database will be available at:
 - **Host**: localhost
 - **Port**: 5432
-- **Database**: nextaar
-- **Username**: nextaar
-- **Password**: nextaar
+- **Database**: lastaar
+- **Username**: lastaar
+- **Password**: lastaar
 
 ### 5. Initialize Payload CMS
 
@@ -115,7 +115,7 @@ On first visit to `/admin`, you'll be prompted to create an admin user. This wil
 ## Project Structure
 
 ```
-Nextaar/
+Lastaar/
 ├── app/                    # Next.js app directory
 │   ├── (app)/             # Public-facing routes
 │   │   └── [locale]/      # Internationalized routes
@@ -173,13 +173,13 @@ docker-compose down -v
 docker-compose logs -f postgres
 
 # Access PostgreSQL shell
-docker exec -it nextaar-postgres psql -U nextaar -d nextaar
+docker exec -it lastaar-postgres psql -U lastaar -d lastaar
 
 # Backup database
-docker exec nextaar-postgres pg_dump -U nextaar nextaar > backup.sql
+docker exec lastaar-postgres pg_dump -U lastaar lastaar > backup.sql
 
 # Restore database
-docker exec -i nextaar-postgres psql -U nextaar nextaar < backup.sql
+docker exec -i lastaar-postgres psql -U lastaar lastaar < backup.sql
 ```
 
 ## Features
