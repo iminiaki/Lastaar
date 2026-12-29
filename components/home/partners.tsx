@@ -53,11 +53,11 @@ const ON_DARK: Record<string, string> = {
 const HEX = "M42.2 7.5Q50 3 57.8 7.5L83.7 22.5Q91.5 27 91.5 36V64Q91.5 73 83.7 77.5L57.8 92.5Q50 97 42.2 92.5L16.3 77.5Q8.5 73 8.5 64V36Q8.5 27 16.3 22.5Z"
 
 /** How far from the pointer a tile still reacts, in pixels. */
-const REACH = 210
+const REACH = 160
 
 /**
  * The stack as a honeycomb of small tiles. A wave of light keeps crossing it, and the tiles around the
- * pointer rise towards it, turn to full colour and show their name.
+ * pointer rise towards it and turn to full colour.
  */
 export function Partners({ title }: { locale: Locale; title: string }) {
   const sectionRef = useRef<HTMLElement>(null)
@@ -157,7 +157,7 @@ export function Partners({ title }: { locale: Locale; title: string }) {
         <div className="relative mt-12 md:mt-16">
           <ul data-comb dir="ltr" className="honeycomb relative mx-auto list-none">
             <li aria-hidden data-comb-light className="pointer-events-none absolute left-0 top-0 !m-0 size-0 motion-reduce:hidden">
-              <span className="absolute -left-56 -top-56 size-[28rem] rounded-full bg-[radial-gradient(circle,rgb(163_0_152/0.3),transparent_65%)] dark:bg-[radial-gradient(circle,rgb(163_0_152/0.5),transparent_65%)]" />
+              <span className="absolute -left-42 -top-42 size-[21rem] rounded-full bg-[radial-gradient(circle,rgb(163_0_152/0.3),transparent_65%)] dark:bg-[radial-gradient(circle,rgb(163_0_152/0.5),transparent_65%)]" />
             </li>
             {logos.map((src) => (
               <li key={src} data-tech className="group/tech relative aspect-square">
@@ -176,14 +176,8 @@ export function Partners({ title }: { locale: Locale; title: string }) {
                     alt={logoName(src)}
                     loading="lazy"
                     decoding="async"
-                    className={cn("relative h-[36%] w-auto max-w-[46%] object-contain opacity-80 grayscale transition duration-500 group-data-[lit=true]/tech:-translate-y-[22%] group-data-[lit=true]/tech:opacity-100 group-data-[lit=true]/tech:grayscale-0 dark:invert", ON_DARK[logoName(src)] ?? "dark:group-data-[lit=true]/tech:invert-0")}
+                    className={cn("relative h-[36%] w-auto max-w-[46%] object-contain opacity-80 grayscale transition duration-500 group-data-[lit=true]/tech:opacity-100 group-data-[lit=true]/tech:grayscale-0 dark:invert", ON_DARK[logoName(src)] ?? "dark:group-data-[lit=true]/tech:invert-0")}
                   />
-                  <span
-                    aria-hidden
-                    className="absolute inset-x-0 bottom-[21%] translate-y-1 text-center text-[clamp(0.5rem,0.4rem+0.25vw,0.7rem)] font-semibold text-brand-navy opacity-0 dark:text-white transition duration-500 group-data-[lit=true]/tech:translate-y-0 group-data-[lit=true]/tech:opacity-100"
-                  >
-                    {logoName(src)}
-                  </span>
                 </div>
               </li>
             ))}

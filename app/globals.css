@@ -1000,7 +1000,7 @@ body:has(.hero-track) header:not([data-sticky]) .text-muted-foreground { color: 
 .honeycomb {
   display: grid;
   grid-template-columns: repeat(10, 1fr);
-  max-width: 28rem;
+  max-width: 20rem;
 }
 .honeycomb > [data-tech] { grid-column: span 2; margin-bottom: -13%; }
 /* Phones: rows of 4, 5, 4, 5, 4 and 3. The light is the first <li>, so tile k is nth-of-type(k + 1). */
@@ -1011,7 +1011,7 @@ body:has(.hero-track) header:not([data-sticky]) .text-muted-foreground { color: 
 }
 /* Wider: 8, 9 and 8. */
 @media (min-width: 48rem) {
-  .honeycomb { grid-template-columns: repeat(18, 1fr); max-width: 64rem; }
+  .honeycomb { grid-template-columns: repeat(18, 1fr); max-width: 48rem; }
   .honeycomb > [data-tech]:nth-of-type(17n + 2) { grid-column: 2 / span 2; }
   .honeycomb > [data-tech]:nth-of-type(17n + 10) { grid-column: 1 / span 2; }
 }
