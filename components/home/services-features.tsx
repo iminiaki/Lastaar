@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { useRef } from "react"
 import { ArrowRight } from "lucide-react"
 import { RevealOnScroll } from "@/components/gsap/reveal"

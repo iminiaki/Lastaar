@@ -49,8 +49,8 @@ const ON_DARK: Record<string, string> = {
   ...Object.fromEntries(["Backbone", "Gatsby", "MySQL", "PostgreSQL", "WordPress"].map((n) => [n, "dark:group-data-[lit=true]/tech:invert-0 dark:group-data-[lit=true]/tech:brightness-[1.9]"])),
 }
 
-/** The rounded hexagon of the Lastaar logo. */
-const HEX = "M50 3 88 25Q91.5 27 91.5 31V69Q91.5 73 88 75L50 97 12 75Q8.5 73 8.5 69V31Q8.5 27 12 25Z"
+/** The hexagon of the Lastaar logo, with all six corners rounded evenly. */
+const HEX = "M42.2 7.5Q50 3 57.8 7.5L83.7 22.5Q91.5 27 91.5 36V64Q91.5 73 83.7 77.5L57.8 92.5Q50 97 42.2 92.5L16.3 77.5Q8.5 73 8.5 64V36Q8.5 27 16.3 22.5Z"
 
 /** How far from the pointer a tile still reacts, in pixels. */
 const REACH = 210

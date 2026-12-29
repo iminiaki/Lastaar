@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { Button } from "@/components/ui/button"
 import { ModeToggle } from "./mode-toggle"
 import { LanguageSwitcher } from "./language-switcher"
@@ -129,7 +129,7 @@ export function Navbar({
     .map((h) => (h === home ? h : `${base}${h}`))
     .find(isOn)
 
-  /** A desktop link: the soft pill follows the pointer, the brand glow marks the page you are on. */
+  /** A desktop link: the soft pill follows the pointer, the glowing brand line marks the page you are on. */
   const deskLink = (href: string) => ({
     href,
     onMouseEnter: () => setHovered(href),
@@ -153,11 +153,7 @@ export function Navbar({
         <motion.span
           aria-hidden
           layoutId="nav-active"
-          className={
-            isSticky
-              ? "absolute inset-0 -z-10 rounded-full bg-brand-purple/10 ring-1 ring-inset ring-brand-purple/20 dark:bg-brand-purple-light/20 dark:ring-brand-purple-light/30"
-              : "absolute inset-x-0 -bottom-0.5 mx-auto h-[3px] w-5 rounded-full bg-brand-purple shadow-[0_0_14px_2px_rgb(163_0_152/0.55)] dark:bg-brand-purple-light"
-          }
+          className="absolute inset-x-0 -bottom-0.5 mx-auto h-[3px] w-5 rounded-full bg-brand-purple shadow-[0_0_14px_2px_rgb(163_0_152/0.55)] dark:bg-brand-purple-light"
           transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 30 }}
         />
       ) : null}
@@ -295,7 +291,7 @@ export function Navbar({
               <nav className="flex flex-col gap-1 p-2">
                 <SheetClose asChild>
                   <Link
-                    href={`${base}`}
+                    href={home}
                     className={cn(
                       "rounded-md px-3 py-2 text-base",
                       isActiveExact(home)

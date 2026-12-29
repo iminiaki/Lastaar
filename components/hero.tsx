@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { Fragment, useMemo, useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react"
 import { ArrowRight, Sparkles } from "lucide-react"
 import { motion, useMotionValueEvent, useSpring, useTransform } from "motion/react"

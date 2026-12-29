@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { ArrowRight } from "lucide-react"
 import { getDictionary, isLocale, isRTL, type Locale } from "@/lib/i18n"
 import { services } from "@/lib/content"

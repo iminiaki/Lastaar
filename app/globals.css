@@ -244,28 +244,61 @@ html[dir="rtl"] [data-slot="button"]:hover::after,
   }
 }
 
-/* Theme switch circular reveal using View Transitions API */
-html {
-  view-transition-name: root;
+/* Changing the theme: the new one opens in a circle from the button (mode-toggle.tsx), instead of the browser's fade. */
+html[data-theme-spread]::view-transition {
+  pointer-events: none;
+}
+html[data-theme-spread]::view-transition-group(root) {
+  animation: none;
+}
+html[data-theme-spread]::view-transition-old(root),
+html[data-theme-spread]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
-@keyframes theme-circle-reveal {
-  from {
-    clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%));
-  }
-  to {
-    /* Large enough to cover viewport */
-    clip-path: circle(150vmax at var(--theme-x, 50%) var(--theme-y, 50%));
+/* The sun and the moon turn into each other (theme-icon.tsx). The measures are those of Lucide's two icons. */
+.theme-icon {
+  --disc: 9px;
+  --bite-x: 17px;
+  --bite-y: 7px;
+  overflow: visible;
+}
+.theme-icon[data-shape="sun"] {
+  --disc: 4px;
+  --bite-x: 31px;
+  --bite-y: -7px;
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-icon,
+  .theme-icon :is(.disc, .bite, .rays) {
+    transition: all 0.55s cubic-bezier(0.34, 1.3, 0.64, 1);
   }
 }
-
-@keyframes theme-circle-hide {
-  from {
-    clip-path: circle(150vmax at var(--theme-x, 50%) var(--theme-y, 50%));
-  }
-  to {
-    clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%));
-  }
+.theme-icon .disc {
+  r: var(--disc);
+}
+/* The masks reach to the outer edge of one line and the inner edge of the other, so the tips of the moon close. */
+.theme-icon .disc.outside {
+  r: calc(var(--disc) + 1px);
+}
+.theme-icon .bite {
+  cx: var(--bite-x);
+  cy: var(--bite-y);
+  r: 6px;
+}
+.theme-icon .bite.inside {
+  r: 5px;
+}
+.theme-icon .rays {
+  transform-origin: 12px 12px;
+  transform: scale(0.3);
+  opacity: 0;
+}
+.theme-icon[data-shape="sun"] .rays {
+  transform: none;
+  opacity: 1;
 }
 
 @keyframes toc-finish-path {
@@ -304,15 +337,6 @@ html {
   70% {
     transform: scale(1.15);
   }
-}
-
-/* Apply only while toggling to avoid affecting other transitions */
-html.theme-transition::view-transition-new(root) {
-  animation: theme-circle-reveal 420ms ease-out;
-}
-
-html.theme-transition::view-transition-old(root) {
-  animation: theme-circle-hide 420ms ease-out;
 }
 
 /* react-international-phone: map library variables to shadcn theme tokens */
@@ -868,6 +892,42 @@ html[dir="rtl"] .nav-progress-light { background: linear-gradient(270deg, rgb(74
 @keyframes nav-drop {
   from { transform: translateY(-120%); }
 }
+
+/* ── Page transition ──────────────────────────────────────────────────────────
+   components/page-transition.tsx: the curtain rises, the L is drawn along a mask, and the pen leaves
+   by the arrow as the curtain lifts. Never shown under reduced motion. */
+.page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--background);
+  animation: pt-cover var(--pt-cover) cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.page-transition svg { height: clamp(6.5rem, 17svh, 9.5rem); }
+.page-transition-pen {
+  stroke-dasharray: 1 2;
+  animation: pt-draw var(--pt-draw) cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+.page-transition-glint {
+  stroke-dasharray: 0.12 1.2;
+  stroke-opacity: 0.85;
+  animation: pt-glint 1.4s cubic-bezier(0.4, 0, 0.6, 1) var(--pt-draw) infinite backwards;
+}
+.page-transition[data-phase="reveal"] {
+  pointer-events: none;
+  animation: pt-reveal var(--pt-reveal) cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+.page-transition[data-phase="reveal"] .page-transition-pen {
+  animation: pt-leave calc(var(--pt-reveal) * 0.7) cubic-bezier(0.5, 0, 0.75, 0.6) both;
+}
+.page-transition[data-phase="reveal"] .page-transition-glint { display: none; }
+@keyframes pt-cover { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes pt-reveal { from { clip-path: inset(0); } to { clip-path: inset(0 0 100% 0); } }
+@keyframes pt-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes pt-leave { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1; } }
+@keyframes pt-glint { from { stroke-dashoffset: 0.16; } to { stroke-dashoffset: -1.04; } }
 
 /* One size for every homepage section heading. */
 .section-title {

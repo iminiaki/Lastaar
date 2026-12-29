@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 import { draftMode } from "next/headers"
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import Image from "next/image"
 import { RichText } from "@payloadcms/richtext-lexical/react"
 import { getDictionary, type Locale } from "@/lib/i18n"

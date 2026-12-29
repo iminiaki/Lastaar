@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { ArrowRight, CheckCircle2, ExternalLink, Quote } from "lucide-react"
 import { StarRating } from "@/components/ui/star-rating"
 import { RevealOnScroll } from "@/components/gsap/reveal"

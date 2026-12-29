@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { ArrowRight } from "lucide-react"
 import { motion } from "motion/react"
 import { Button } from "@/components/ui/button"

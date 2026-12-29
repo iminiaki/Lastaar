@@ -1,5 +1,5 @@
 import dynamic from "next/dynamic"
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { ScrubText } from "@/components/motion/scrub-text"
 import { scrubWords } from "@/lib/scrub-words"
 import { Suspense } from "react"

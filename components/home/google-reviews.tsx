@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { ExternalLink } from "lucide-react"
 import { StarRating } from "@/components/ui/star-rating"
 import { Button } from "@/components/ui/button"

@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { FileText, ShieldCheck } from "lucide-react"
 import { RevealOnScroll } from "@/components/gsap/reveal"
 import { getDictionary, isRTL, type Locale } from "@/lib/i18n"

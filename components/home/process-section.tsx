@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { useRef, type CSSProperties } from "react"
 import { ArrowRight, ClipboardList, Compass, Rocket, Sparkles } from "lucide-react"
 import { RevealOnScroll } from "@/components/gsap/reveal"

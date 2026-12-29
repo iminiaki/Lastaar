@@ -14,6 +14,7 @@ import { SiteFooter } from "@/components/site-footer"
 import { CookieConsent } from "@/components/cookie-consent"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { DeferredChrome } from "@/components/deferred-chrome"
+import { PageTransition } from "@/components/page-transition"
 // import { SupportChatbot } from "@/components/support-chatbot"
 import { WhatsAppButton } from "@/components/whatsapp-button"
 import { WebMcpTools } from "@/components/webmcp-tools"
@@ -103,6 +104,7 @@ export default async function LocaleLayout({
       <JsonLd data={[buildOrganizationSchema(locale), buildWebSiteSchema(locale)]} />
       <LocaleProvider locale={locale}>
         <DeferredChrome />
+        <PageTransition />
         <div className="relative">
           <Navbar
             locale={locale}

@@ -1,5 +1,5 @@
 import Image from "next/image"
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { Github, Instagram, Linkedin, Twitter } from "lucide-react"
 import { isRTL, type Locale } from "@/lib/i18n"
 import { cn } from "@/lib/utils"

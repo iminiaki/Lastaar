@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { PostCard } from "@/components/blog/post-card"
 import { getDictionary, type Locale } from "@/lib/i18n"
 import { RevealOnScroll } from "@/components/gsap/reveal"

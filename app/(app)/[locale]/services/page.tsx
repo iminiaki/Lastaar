@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import Image from "next/image"
 import { ArrowRight, CheckCircle2, Globe2, Languages, ReceiptText, Sparkles } from "lucide-react"
 import { getDictionary, isLocale, isRTL, type Locale } from "@/lib/i18n"
