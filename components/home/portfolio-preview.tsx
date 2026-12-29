@@ -28,7 +28,7 @@ export async function PortfolioPreview({
       baseHref={baseHref}
     >
       {items.map((it: any) => (
-        <div key={it.slug} data-portfolio-card className="min-h-0 opacity-0">
+        <div key={it.slug} className="min-h-0">
           <PortfolioCard
             href={`${baseHref}/portfolio/${it.slug}`}
             title={it.title}

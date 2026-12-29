@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { Button } from "@/components/ui/button"
 import type { Locale } from "@/lib/i18n"
 import { RevealOnScroll } from "@/components/gsap/reveal"

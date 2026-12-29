@@ -1,6 +1,8 @@
 "use client"
 
-import { RevealOnScroll } from "@/components/gsap/reveal"
+import { CountUp } from "@/components/motion/count-up"
+import { SplitHeading } from "@/components/motion/split-heading"
+import { useGsapScope } from "@/hooks/use-gsap-scope"
 import { useEffect, useRef } from "react"
 
 export function CodingVideoSection({
@@ -16,6 +18,29 @@ export function CodingVideoSection({
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const sectionRef = useRef<HTMLElement>(null)
+
+  // The frame grows to its full width as it scrolls in, while the footage inside settles back.
+  useGsapScope(sectionRef, (gsap, root, isDesktop) => {
+    const enter = { trigger: root, start: "top 95%", end: isDesktop ? "top 8%" : "top 35%", scrub: 0.5 }
+    gsap.fromTo(
+      "[data-video-frame]",
+      { scale: isDesktop ? 0.72 : 0.88, y: 60 },
+      { scale: 1, y: 0, ease: "none", scrollTrigger: enter },
+    )
+    gsap.fromTo(
+      "video",
+      { scale: 1.35 },
+      { scale: 1, ease: "none", scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: true } },
+    )
+    gsap.from("[data-video-stat]", {
+      y: 40,
+      opacity: 0,
+      stagger: 0.12,
+      duration: 0.9,
+      ease: "power4.out",
+      scrollTrigger: { trigger: "[data-video-stats]", start: "top 92%", once: true },
+    })
+  })
 
   useEffect(() => {
     const section = sectionRef.current
@@ -45,65 +70,53 @@ export function CodingVideoSection({
   }, [])
 
   return (
-    <section ref={sectionRef} className="py-14 md:py-20">
-      <div className="container mx-auto px-4">
-        <RevealOnScroll>
-          <div className="relative overflow-hidden rounded-[1.75rem] border border-white/10 bg-card/60 p-1.5 shadow-2xl shadow-black/10 backdrop-blur sm:rounded-[2rem] sm:p-2 dark:shadow-black/40">
-            <div aria-hidden className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-fuchsia-500/20 blur-3xl" />
-            <div aria-hidden className="absolute -bottom-32 left-1/4 h-96 w-96 rounded-full bg-blue-500/15 blur-3xl" />
-            <div className="relative overflow-hidden rounded-[1.25rem] sm:rounded-[1.5rem]">
-              <video
-                ref={videoRef}
-                src="/media/coding.mp4"
-                aria-hidden="true"
-                muted
-                loop
-                playsInline
-                preload="none"
-                className="absolute inset-0 h-full w-full object-cover brightness-[0.62] saturate-125"
-              />
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(190,24,147,0.18),transparent_34%),linear-gradient(180deg,rgba(0,0,0,0.35),rgba(0,0,0,0.78))]" />
-              <div
-                aria-hidden
-                className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:44px_44px] opacity-20"
-              />
+    <section ref={sectionRef} className="overflow-x-clip py-14 md:py-20">
+      <div className="mx-auto max-w-[110rem] px-3 sm:px-4">
+        <div
+          data-video-frame
+          className="relative isolate overflow-hidden rounded-[2rem] bg-[#0b0a1f] text-white shadow-[0_50px_120px_-40px_rgb(30_27_107/0.6)] will-change-transform sm:rounded-[3rem]"
+        >
+          <video
+            ref={videoRef}
+            src="/media/coding.mp4"
+            aria-hidden="true"
+            muted
+            loop
+            playsInline
+            preload="none"
+            className="absolute inset-0 -z-20 h-full w-full object-cover brightness-[0.7] saturate-150"
+          />
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(80%_70%_at_50%_110%,rgb(163_0_152/0.55),transparent_70%),linear-gradient(180deg,rgb(11_10_31/0.55),rgb(11_10_31/0.72))]" />
 
-              <div className="relative z-10 flex flex-col gap-8 px-4 py-8 text-center text-white sm:min-h-[26rem] sm:justify-center sm:gap-0 sm:px-6 sm:py-12 md:aspect-video md:min-h-0">
-                <div className="mx-auto w-full max-w-3xl">
-                  <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-fuchsia-100 backdrop-blur-md sm:px-4 sm:text-xs sm:tracking-[0.25em]">
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-primary shadow-[0_0_16px_hsl(var(--primary)/0.9)] animate-pulse" />
-                    <span className="truncate">{eyebrow}</span>
-                  </span>
-                  <h2 className="mt-4 text-balance text-2xl font-semibold tracking-tight sm:mt-5 sm:text-5xl md:text-6xl">
-                    {title}
-                  </h2>
-                  <p className="mx-auto my-4 max-w-2xl text-pretty text-sm leading-6 text-white/80 sm:mt-5 sm:text-base sm:leading-7 md:text-lg">
-                    {subtitle}
-                  </p>
-                </div>
+          <div className="flex flex-col items-center justify-center gap-12 px-4 py-16 text-center sm:px-8 md:min-h-[88svh] md:gap-16 md:py-24">
+            <div className="mx-auto w-full max-w-5xl">
+              <span className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest backdrop-blur-md">
+                <span className="size-2 shrink-0 animate-pulse rounded-full bg-brand-purple-light" />
+                <span className="truncate">{eyebrow}</span>
+              </span>
+              <SplitHeading
+                text={title}
+                className="mt-6 text-balance text-[clamp(2.25rem,1.2rem+4.8vw,6rem)] font-bold leading-[1.02] tracking-[-0.04em] rtl:text-[clamp(2rem,1.2rem+3.6vw,4.5rem)] rtl:leading-[1.4] rtl:tracking-normal"
+              />
+              <p className="mx-auto mt-6 max-w-2xl text-pretty text-base leading-relaxed text-white/80 sm:text-xl sm:leading-relaxed">
+                {subtitle}
+              </p>
+            </div>
 
-                <div className="mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md">
-                  <div className="grid grid-cols-1 sm:grid-cols-3">
-                    {stats.map((stat, index) => (
-                      <div
-                        key={stat.label}
-                        className={[
-                          "flex min-h-[4.25rem] flex-col items-center justify-center px-4 py-3 sm:min-h-0 sm:px-5 sm:py-4",
-                          index > 0 ? "border-t border-white/10 sm:border-t-0 sm:border-s" : "",
-                        ].join(" ")}
-                      >
-                        <div className="text-2xl font-semibold tracking-tight sm:text-3xl">{stat.value}</div>
-                        <div className="mt-1 text-balance text-xs leading-snug text-white/70 sm:text-sm sm:leading-5">
-                          {stat.label}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+            <div data-video-stats className="grid w-full max-w-4xl grid-cols-3">
+              {stats.map((stat, index) => (
+                <div
+                  data-video-stat
+                  key={stat.label}
+                  className={index > 0 ? "border-s border-white/20 px-2 sm:px-6" : "px-2 sm:px-6"}
+                >
+                  <CountUp value={stat.value} className="text-2xl font-bold tracking-tight sm:text-5xl md:text-6xl" />
+                  <div className="mt-2 text-balance text-xs leading-snug text-white/75 sm:text-base">{stat.label}</div>
                 </div>
-              </div>
+              ))}
             </div>
           </div>
-        </RevealOnScroll>
+        </div>
       </div>
     </section>
   )

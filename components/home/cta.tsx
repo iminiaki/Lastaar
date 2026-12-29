@@ -1,11 +1,12 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
-import Link from "next/link"
-import { useTheme } from "next-themes"
+import { useMemo, useRef, type ComponentProps } from "react"
+import Link from "@/components/transition-link"
 import { Button } from "@/components/ui/button"
 import type { Locale } from "@/lib/i18n"
-import { RevealOnScroll } from "@/components/gsap/reveal"
+import { Magnetic } from "@/components/motion/magnetic"
+import { SplitHeading } from "@/components/motion/split-heading"
+import { useGsapScope } from "@/hooks/use-gsap-scope"
 import { Globe } from "@/components/ui/cobe-globe"
 import { ArrowRight } from "lucide-react"
 
@@ -71,6 +72,19 @@ const arcPoints = [
     toId: "moscow",
   },
 ] as const
+
+type GlobeArcs = ComponentProps<typeof Globe>["arcs"]
+
+/** The panel is the same deep brand colour in both themes, so the globe is too. Kept outside the component: new values restart it. */
+const globeColors = {
+  markerColor: [1, 0.62, 0.97] as [number, number, number],
+  baseColor: [0.42, 0.2, 0.72] as [number, number, number],
+  arcColor: [1, 0.62, 0.97] as [number, number, number],
+  glowColor: [0.52, 0.16, 0.66] as [number, number, number],
+  dark: 0.95,
+  mapBrightness: 8,
+  diffuse: 1.8,
+}
 
 const cityLabels: Record<
   Locale,
@@ -142,36 +156,21 @@ export function CallToAction({
   subtitle: string
   button: { label: string; href: string }
 }) {
-  const { resolvedTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
+  const sectionRef = useRef<HTMLElement>(null)
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  const globeTheme = useMemo(() => {
-    const isDark = mounted && resolvedTheme === "dark"
-
-    return isDark
-      ? {
-          markerColor: [0.58, 0.68, 1] as [number, number, number],
-          baseColor: [0.15, 0.15, 0.15] as [number, number, number],
-          arcColor: [0.78, 0.56, 1] as [number, number, number],
-          glowColor: [0.2, 0.2, 0.2] as [number, number, number],
-          dark: 0.95,
-          mapBrightness: 6.5,
-          diffuse: 2,
-        }
-      : {
-          markerColor: [0.3, 0.45, 0.85] as [number, number, number],
-          baseColor: [1, 1, 1] as [number, number, number],
-          arcColor: [0.3, 0.45, 0.85] as [number, number, number],
-          glowColor: [0.94, 0.93, 0.91] as [number, number, number],
-          dark: 0,
-          mapBrightness: 10,
-          diffuse: 1.5,
-        }
-  }, [mounted, resolvedTheme])
+  // The panel opens up from a smaller, rounder shape while the globe rises behind its edge.
+  useGsapScope(sectionRef, (gsap, root, isDesktop) => {
+    gsap.fromTo(
+      "[data-cta-panel]",
+      { scale: isDesktop ? 0.84 : 0.93, y: 70 },
+      { scale: 1, y: 0, ease: "none", scrollTrigger: { trigger: root, start: "top bottom", end: "top 18%", scrub: 0.5 } },
+    )
+    gsap.fromTo(
+      "[data-cta-globe]",
+      { y: isDesktop ? 220 : 90, rotate: -10 },
+      { y: 0, rotate: 0, ease: "none", scrollTrigger: { trigger: root, start: "top 80%", end: "bottom bottom", scrub: 0.8 } },
+    )
+  })
 
   const localizedMarkers = useMemo(() => {
     return markerPoints.map((marker) => ({
@@ -180,63 +179,53 @@ export function CallToAction({
     }))
   }, [locale])
 
-  const localizedArcs = useMemo(() => {
-    return arcPoints.map((arc) => ({
-      ...arc,
-      label: `${cityLabels[locale][arc.fromId]} -> ${cityLabels[locale][arc.toId]}`,
-    }))
-  }, [locale])
-
   return (
-    <section className="overflow-x-clip py-8 md:py-24">
-      <div className="relative container mx-auto min-w-0 px-4">
-      
-        <div className="mx-auto flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-background px-4 py-8 lg:flex-row">
-        <div className="w-full max-w-lg overflow-hidden">
-          <Globe
-            markers={localizedMarkers}
-            arcs={localizedArcs}
-            markerColor={globeTheme.markerColor}
-            baseColor={globeTheme.baseColor}
-            arcColor={globeTheme.arcColor}
-            glowColor={globeTheme.glowColor}
-            dark={globeTheme.dark}
-            mapBrightness={globeTheme.mapBrightness}
-            diffuse={globeTheme.diffuse}
-            markerSize={0.025}
-            markerElevation={0.01}
+    <section ref={sectionRef} className="overflow-x-clip py-12 md:py-20">
+      <div className="mx-auto max-w-[110rem] px-3 sm:px-4">
+        <div
+          data-cta-panel
+          className="brand-panel relative isolate overflow-hidden rounded-[2rem] shadow-[0_50px_120px_-40px_rgb(163_0_152/0.6)] will-change-transform sm:rounded-[3rem]"
+        >
+          <div
+            aria-hidden
+            className="absolute inset-0 -z-10 opacity-20 [mask-image:linear-gradient(90deg,#000,transparent_60%)] rtl:[mask-image:linear-gradient(-90deg,#000,transparent_60%)]"
+            style={{ backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1px)", backgroundSize: "28px 28px" }}
           />
-        </div>
-        <RevealOnScroll className="mx-auto w-full max-w-2xl">
-          <div className="relative overflow-hidden rounded-3xl border border-border/60 bg-background/70 p-6 text-center shadow-xl shadow-black/5 backdrop-blur-sm sm:p-8">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -top-16 left-1/2 h-40 w-40 -translate-x-1/2 rounded-full blur-3xl"
-              style={{
-                background:
-                  "radial-gradient(circle, rgb(163 0 152 / 0.25) 0%, rgb(59 130 246 / 0.2) 55%, transparent 80%)",
-              }}
-            />
-            <span className="relative inline-flex items-center rounded-full border border-primary/20 bg-primary/8 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.15em] text-primary">
-              {badge}
-            </span>
-            <h3 className="relative mt-4 text-balance text-2xl font-semibold leading-tight sm:text-3xl md:text-4xl">
-              {title}
-            </h3>
-            <p className="relative mx-auto mt-3 max-w-xl text-pretty text-muted-foreground md:text-base">{subtitle}</p>
-            <div className="relative mt-7">
-              <Link href={button.href}>
-                <Button size="lg" className="group rounded-full px-7">
-                  {button.label}
-                  <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+          <div className="mx-auto grid max-w-[80rem] items-center gap-4 px-6 pt-16 sm:px-12 lg:min-h-[44rem] lg:grid-cols-2 lg:gap-0 lg:pt-0 2xl:max-w-[90rem]">
+            <div className="text-center lg:py-24 lg:text-start">
+              <span className="inline-flex items-center rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-sm font-medium">
+                {badge}
+              </span>
+              <SplitHeading
+                text={title}
+                className="mt-6 text-balance text-[clamp(2.75rem,1.4rem+5vw,6rem)] font-extrabold leading-none tracking-[-0.045em] rtl:text-[clamp(2.4rem,1.4rem+3.8vw,4.75rem)] rtl:leading-[1.35] rtl:tracking-normal"
+              />
+              <p className="mx-auto mt-6 max-w-md text-pretty text-lg leading-relaxed text-white/85 lg:mx-0 lg:text-xl lg:leading-relaxed">{subtitle}</p>
+              <Magnetic className="mt-9" strength={0.35}>
+                <Button asChild size="lg" variant="outline" className="group h-14 px-9 text-base">
+                  <Link href={button.href}>
+                    {button.label}
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+                  </Link>
                 </Button>
-              </Link>
+              </Magnetic>
+            </div>
+            <div
+              data-cta-globe
+              className="mx-auto -mb-[30%] w-full max-w-[34rem] lg:-mb-[17rem] lg:w-[125%] lg:max-w-none lg:self-end 2xl:-mb-[18rem]"
+            >
+              <Globe
+                markers={localizedMarkers}
+                arcs={arcPoints as unknown as GlobeArcs}
+                {...globeColors}
+                arcWidth={0.6}
+                markerSize={0.03}
+                markerElevation={0.01}
+              />
             </div>
           </div>
-        </RevealOnScroll>
+        </div>
       </div>
-      </div>
-      
     </section>
   )
 }

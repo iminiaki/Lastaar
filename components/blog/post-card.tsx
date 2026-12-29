@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { Clock, MoveRight, User } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -54,8 +54,8 @@ export function PostCard(props: PostCardProps) {
 
   const content = (
     <Card
-      className={`group relative h-full overflow-hidden border-border/50 backdrop-blur-sm transition-all duration-500 hover:-translate-y-2 hover:border-border hover:shadow-2xl hover:shadow-black/5 will-change-transform ${className}`}
-      style={{ borderRadius: "1.5rem" }}
+      className={`group relative h-full overflow-hidden border-border/50 backdrop-blur-sm transition-all duration-500 hover:-translate-y-2 hover:border-brand-purple/30 hover:shadow-[0_30px_60px_-28px_rgb(163_0_152/0.45)] ${className}`}
+      style={{ borderRadius: "1.75rem" }}
       data-animate
       data-cursor-variant="post"
     >
@@ -126,7 +126,7 @@ export function PostCard(props: PostCardProps) {
               ) : null}
             </div>
           </div>
-          <div className="group-hover:bg-primary group-hover:scale-125 rounded-full p-2 transition-all duration-300">
+          <div className="group-hover:bg-primary group-hover:scale-110 rounded-full p-2 transition-all duration-300">
             <MoveRight className={`h-4 w-4 group-hover:text-white transition-all duration-300 ${rtl ? "rotate-180" : ""}`} />
           </div>
           {/* <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/30 transition-colors duration-300 group-hover:bg-primary/10">
@@ -137,5 +137,5 @@ export function PostCard(props: PostCardProps) {
     </Card>
   )
 
-  return href ? <Link href={href} data-cursor-variant="post" className="cursor-none">{content}</Link> : content
+  return href ? <Link href={href} data-cursor-variant="post" className="block h-full cursor-none">{content}</Link> : content
 }

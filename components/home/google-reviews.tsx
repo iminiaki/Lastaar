@@ -1,9 +1,11 @@
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { ExternalLink } from "lucide-react"
 import { StarRating } from "@/components/ui/star-rating"
 import { Button } from "@/components/ui/button"
 import { ReviewCard } from "@/components/home/review-card"
 import { RevealOnScroll } from "@/components/gsap/reveal"
+import { CountUp } from "@/components/motion/count-up"
+import { SplitHeading } from "@/components/motion/split-heading"
 import { isRTL, type Locale } from "@/lib/i18n"
 import {
   Carousel,
@@ -244,22 +246,28 @@ export function GoogleReviews({ locale }: { locale: Locale }) {
     <section className="overflow-x-clip py-16 md:py-24" dir={rtl ? "rtl" : "ltr"}>
       <div className="container mx-auto min-w-0 px-4">
         <RevealOnScroll start="top 88%" end="bottom 16%">
-          <div className="relative overflow-hidden rounded-3xl border bg-card/60 p-6 shadow-sm backdrop-blur md:p-8">
-            <div aria-hidden className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/15 blur-3xl" />
-            <div aria-hidden className="absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
-            <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="relative overflow-hidden rounded-[2rem] border bg-card/60 p-6 sm:rounded-[2.5rem] sm:p-10 lg:p-14">
+            <div aria-hidden className="absolute -end-32 -top-40 size-[32rem] rounded-full bg-[radial-gradient(circle,rgb(163_0_152/0.18),transparent_66%)] dark:bg-[radial-gradient(circle,rgb(163_0_152/0.38),transparent_66%)]" />
+            <div aria-hidden className="absolute -bottom-48 start-1/4 size-[30rem] rounded-full bg-[radial-gradient(circle,rgb(58_48_220/0.13),transparent_66%)] dark:bg-[radial-gradient(circle,rgb(58_48_220/0.32),transparent_66%)]" />
+            <div className="relative flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
               <div className="max-w-2xl">
-                <p className="text-sm font-medium text-primary">{t.eyebrow}</p>
-                <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">{t.title}</h2>
-                <p className="mt-3 text-muted-foreground">{t.subtitle}</p>
+                <p className="text-base font-medium text-brand-accent">{t.eyebrow}</p>
+                <SplitHeading text={t.title} className="section-title mt-4 !text-[clamp(2rem,1.3rem+2.4vw,3.5rem)]" />
+                <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">{t.subtitle}</p>
               </div>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="rounded-2xl border bg-background/70 px-4 py-3">
-                  <StarRating className="text-yellow-500" label={t.rating} />
-                  <p className="mt-1 text-sm font-medium">{t.rating}</p>
-                  <p className="text-xs text-muted-foreground">{t.source}</p>
+              <div className="flex shrink-0 flex-col gap-6">
+                <div className="flex items-center gap-5">
+                  <CountUp
+                    value={locale === "fa" ? "۵٫۰" : "5.0"}
+                    className="text-7xl font-extrabold leading-none tracking-tighter sm:text-8xl"
+                  />
+                  <div>
+                    <StarRating className="text-yellow-500" label={t.rating} />
+                    <p className="mt-1.5 text-sm font-medium">{t.rating}</p>
+                    <p className="text-sm text-muted-foreground">{t.source}</p>
+                  </div>
                 </div>
-                <Button asChild size="lg">
+                <Button asChild size="lg" className="h-12 px-6">
                   <Link href={googleMapsUrl} target="_blank" rel="noreferrer">
                     {t.viewAll}
                     <ExternalLink className="h-4 w-4" />

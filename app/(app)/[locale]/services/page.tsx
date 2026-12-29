@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import Image from "next/image"
 import { ArrowRight, CheckCircle2, Globe2, Languages, ReceiptText, Sparkles } from "lucide-react"
 import { getDictionary, isLocale, isRTL, type Locale } from "@/lib/i18n"
@@ -104,7 +104,7 @@ export default async function ServicesPage({ params }: Params) {
           <div aria-hidden className="absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
           <div className="relative max-w-3xl">
             <p className="mb-3 text-sm font-medium text-fuchsia-700 dark:text-fuchsia-300">{localize(hub.eyebrow, locale)}</p>
-            <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-5xl">{localize(hub.h1, locale)}</h1>
+            <h1 className="text-balance text-4xl font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-6xl rtl:leading-snug rtl:tracking-normal sm:rtl:text-5xl">{localize(hub.h1, locale)}</h1>
             <p className="mt-5 text-base leading-8 text-muted-foreground">{localize(hub.intro, locale)}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild>

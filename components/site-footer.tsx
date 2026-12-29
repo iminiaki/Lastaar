@@ -1,7 +1,7 @@
 "use client"
 
 import { useActionState } from "react"
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import type { Locale } from "@/lib/i18n"
@@ -74,7 +74,7 @@ export function SiteFooter({
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 opacity-30 [mask-image:radial-gradient(80%_60%_at_50%_0%,#000,transparent)] bg-[linear-gradient(to_right,hsl(var(--border))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border))_1px,transparent_1px)] [background-size:24px_24px]"
       />
-      <div className="container mx-auto px-4 mb-8 pt-8 pb-6 border rounded-2xl">
+      <div className="mx-4 mb-4 overflow-hidden rounded-[2rem] border bg-card/40 px-5 pt-8 sm:mx-auto sm:max-w-[calc(100%-2rem)] sm:rounded-[2.5rem] sm:px-10 sm:pt-11 xl:max-w-[78rem] 2xl:max-w-[94rem]">
         {/* Brand row */}
         {/* <div className="mb-10 flex items-center justify-between">
           <div className="relative flex items-center gap-3">
@@ -125,9 +125,8 @@ export function SiteFooter({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="group relative inline-flex h-9 w-9 items-center justify-center rounded-xl border bg-background/70 text-foreground/70 shadow-sm transition-colors hover:text-foreground"
+                    className="group relative inline-flex h-9 w-9 items-center justify-center rounded-xl border bg-background/70 text-foreground/70 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-brand-purple hover:bg-brand-purple hover:text-white"
                   >
-                    <span aria-hidden className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg_at_50%_50%,hsl(var(--primary)/0.25),transparent_30%,transparent_70%,hsl(var(--primary)/0.25))] opacity-0 transition-opacity group-hover:opacity-100" />
                     <Icon className="relative h-4 w-4" />
                   </a>
                 ))}
@@ -142,26 +141,26 @@ export function SiteFooter({
                 {office.address.map((line, i) => (
                   <li className="flex items-center gap-2" key={i}>
                     <MapPinHouse width={16} />
-                    <a className="hover:text-foreground" href={mapsUrl} target="_blank" rel="noreferrer">
+                    <a className="link-draw hover:text-foreground" href={mapsUrl} target="_blank" rel="noreferrer">
                       {line}
                     </a>
                   </li>
                 ))}
                 <li className="flex items-center gap-2">
                   <MailCheck width={16} />
-                  <a className="hover:text-foreground" href={`mailto:${office.email}`}>
+                  <a className="link-draw hover:text-foreground" href={`mailto:${office.email}`}>
                     {office.email}
                   </a>
                 </li>
                 <li className="flex items-center gap-2">
                   <Phone width={16} />
-                  <a className="hover:text-foreground" dir="ltr" href={`tel:${office.phone.replace(/[^+0-9]/g, "")}`}>
+                  <a className="link-draw hover:text-foreground" dir="ltr" href={`tel:${office.phone.replace(/[^+0-9]/g, "")}`}>
                     {office.phone}
                   </a>
                 </li>
                 <li className="flex items-center gap-2">
                   <Smartphone width={16} />
-                  <a className="hover:text-foreground" dir="ltr" href={`tel:${office.mobile.replace(/[^+0-9]/g, "")}`}>
+                  <a className="link-draw hover:text-foreground" dir="ltr" href={`tel:${office.mobile.replace(/[^+0-9]/g, "")}`}>
                     {office.mobile}
                   </a>
                 </li>
@@ -174,7 +173,7 @@ export function SiteFooter({
                 <ul className="space-y-2 text-sm text-muted-foreground">
                   {servicesLinks.links.map((l) => (
                     <li key={l.href}>
-                      <Link className="hover:text-foreground" href={l.href}>
+                      <Link className="link-draw hover:text-foreground" href={l.href}>
                         {l.label}
                       </Link>
                     </li>
@@ -188,7 +187,7 @@ export function SiteFooter({
               <ul className="space-y-2 text-sm text-muted-foreground">
                 {quickLinks.links.map((l, i) => (
                   <li key={i}>
-                    <Link className="hover:text-foreground" href={l.href}>
+                    <Link className="link-draw hover:text-foreground" href={l.href}>
                       {l.label}
                     </Link>
                   </li>
@@ -200,7 +199,7 @@ export function SiteFooter({
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-12 flex flex-col gap-4 border-t pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-9 flex flex-col gap-3 border-t py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>{rights}</p>
           <p className="sm:order-last">{"Lastaar © " + new Date().getFullYear()}</p>
         </div>

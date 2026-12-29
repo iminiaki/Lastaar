@@ -1,5 +1,7 @@
 import dynamic from "next/dynamic"
-import Link from "next/link"
+import Link from "@/components/transition-link"
+import { ScrubText } from "@/components/motion/scrub-text"
+import { scrubWords } from "@/lib/scrub-words"
 import { Suspense } from "react"
 import { getDictionary, isLocale, type Locale } from "@/lib/i18n"
 import { Hero } from "@/components/hero"
@@ -105,7 +107,7 @@ export default async function Page({
   }[locale]
 
   const linkClass =
-    "font-medium text-foreground underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary"
+    "text-brand-accent underline decoration-current/30 decoration-2 underline-offset-[0.2em] transition-colors hover:decoration-current"
 
   return (
     <>
@@ -120,6 +122,7 @@ export default async function Page({
       />
 
       <Hero
+        locale={locale}
         eyebrow={dict.hero.eyebrow}
         title={dict.hero.title}
         subtitle={dict.hero.subtitle}
@@ -131,9 +134,9 @@ export default async function Page({
       />
 
       {/* Contextual body links (not nav/footer) for SEO / AI crawlers */}
-      <section className="container mx-auto px-4 py-8 md:py-10">
-        <p className="mx-auto max-w-3xl text-center text-base leading-relaxed text-muted-foreground sm:text-lg sm:leading-8">
-          {locale === "fa" ? (
+      <section className="container mx-auto px-4 py-20 md:py-32">
+        <ScrubText className="mx-auto max-w-5xl text-balance text-center text-2xl font-medium leading-snug tracking-tight sm:text-3xl md:text-[2.75rem] md:leading-[1.25] rtl:leading-relaxed rtl:tracking-normal">
+          {scrubWords(locale === "fa" ? (
             <>
               لستار به برندها کمک می‌کند با{" "}
               <Link href={`${base}/services`} className={linkClass}>
@@ -193,8 +196,8 @@ export default async function Page({
               </Link>
               .
             </>
-          )}
-        </p>
+          ))}
+        </ScrubText>
       </section>
 
       <ServicesFeatures

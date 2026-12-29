@@ -1,16 +1,15 @@
 "use client"
 
-import Link from "next/link"
-import { useLayoutEffect, useRef } from "react"
+import Link from "@/components/transition-link"
+import { useRef, type CSSProperties } from "react"
 import { ArrowRight, ClipboardList, Compass, Rocket, Sparkles } from "lucide-react"
 import { RevealOnScroll } from "@/components/gsap/reveal"
 import { Button } from "@/components/ui/button"
 import { isRTL, type Locale } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
-import gsap from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
-
-gsap.registerPlugin(ScrollTrigger)
+import { Magnetic } from "@/components/motion/magnetic"
+import { SplitHeading } from "@/components/motion/split-heading"
+import { useGsapScope } from "@/hooks/use-gsap-scope"
 
 const icons = [Compass, ClipboardList, Sparkles, Rocket] as const
 
@@ -41,111 +40,107 @@ export function ProcessSection({
   const rtl = isRTL(locale)
   const sectionRef = useRef<HTMLElement | null>(null)
 
-  useLayoutEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
-
-    const ctx = gsap.context(() => {
-      const textItems = gsap.utils.toArray<HTMLElement>("[data-process-text]")
-      const cards = gsap.utils.toArray<HTMLElement>("[data-process-card]")
-      const icons = gsap.utils.toArray<HTMLElement>("[data-process-icon]")
-      const numbers = gsap.utils.toArray<HTMLElement>("[data-process-number]")
-      const cardCopy = gsap.utils.toArray<HTMLElement>("[data-process-copy]")
-
-      gsap
-        .timeline({
-          defaults: { ease: "power2.out" },
-          scrollTrigger: {
-            trigger: "[data-process-copy-wrap]",
-            start: "top 88%",
-            end: "bottom 12%",
-            toggleActions: "play none none none",
-            once: true,
-          },
-        })
-        .fromTo(
-          textItems,
-          { y: 18, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.9, stagger: 0.08 }
-        )
-
-      gsap
-        .timeline({
-          defaults: { ease: "power2.out" },
-          scrollTrigger: {
-            trigger: section,
-            start: "top 70%",
-            end: "bottom 30%",
-            toggleActions: "play none none none",
-            once: true,
-          },
-        })
-        .fromTo(
-          cards,
-          { y: 18, opacity: 0, scale: 0.98 },
-          { y: 0, opacity: 1, scale: 1, duration: 0.45, stagger: 0.08 }
-        )
-        .fromTo(icons, { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.28, stagger: 0.08 }, "-=0.28")
-        .fromTo(numbers, { opacity: 0, y: -4 }, { opacity: 1, y: 0, duration: 0.25, stagger: 0.08 }, "-=0.24")
-        .fromTo(cardCopy, { y: 6, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28, stagger: 0.03 }, "-=0.2")
-    }, section)
-
-    return () => ctx.revert()
-  }, [steps.length])
+  // The cards are sticky (CSS). As the next ones slide over a card, it shrinks back and dims, from the
+  // moment it sticks until the last card has landed on the stack.
+  useGsapScope(sectionRef, (gsap) => {
+    const cards = gsap.utils.toArray<HTMLElement>("[data-process-step]")
+    const last = cards[cards.length - 1]
+    const stuckAt = (el: HTMLElement) => parseFloat(getComputedStyle(el).top) || 0
+    cards.slice(0, -1).forEach((card, i) => {
+      const covered = cards.length - 1 - i
+      const scrollTrigger = {
+        trigger: card,
+        start: () => `top ${stuckAt(card)}`,
+        endTrigger: last,
+        end: () => `top ${stuckAt(last)}`,
+        scrub: true,
+        invalidateOnRefresh: true,
+      }
+      gsap.to(card.querySelector("[data-process-card]"), { scale: 1 - covered * 0.045, ease: "none", scrollTrigger })
+      gsap.to(card.querySelector("[data-process-shade]"), { opacity: Math.min(0.5, covered * 0.16), ease: "none", scrollTrigger })
+    })
+    // Each icon springs up as its card comes in.
+    cards.forEach((card) => {
+      gsap.from(card.querySelector("[data-process-icon]"), {
+        scale: 0.3,
+        rotate: rtl ? 60 : -60,
+        duration: 0.9,
+        ease: "back.out(2.4)",
+        scrollTrigger: { trigger: card, start: "top 72%", toggleActions: "play none none reverse" },
+      })
+    })
+  }, [steps.length, rtl])
 
   return (
     <section ref={sectionRef} className="py-16 md:py-24" dir={rtl ? "rtl" : "ltr"}>
       <div className="container mx-auto px-4">
-        <RevealOnScroll>
-          <div className="relative overflow-hidden rounded-3xl border bg-card/60 p-6 shadow-sm backdrop-blur md:p-8 lg:p-10">
-            <div aria-hidden className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/15 blur-3xl" />
-            <div aria-hidden className="absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
-            <div className="relative grid gap-10 lg:grid-cols-12 lg:items-center">
-              <div data-process-copy-wrap className="lg:col-span-5">
-                <p data-process-text className="text-sm font-medium text-primary opacity-0">{eyebrow}</p>
-                <h2 data-process-text className="mt-3 text-3xl font-semibold tracking-tight opacity-0 sm:text-4xl">{title}</h2>
-                <p data-process-text className="mt-4 text-sm leading-7 text-muted-foreground opacity-0 md:text-base">{subtitle}</p>
-                <div data-process-text className="mt-7 flex flex-wrap gap-3 opacity-0">
-                  <Button asChild>
-                    <Link href={`${baseHref}/contact`}>
-                      {primaryCta}
-                      <ArrowRight className={cn("h-4 w-4", rtl && "rotate-180")} />
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline">
-                    <Link href={`${baseHref}/services`}>{secondaryCta}</Link>
-                  </Button>
+        <div className="relative overflow-clip rounded-[2rem] border bg-card/60 px-5 py-12 sm:rounded-[3rem] sm:p-12 lg:p-20">
+          <div aria-hidden className="absolute -end-40 -top-40 size-[34rem] rounded-full bg-[radial-gradient(circle,rgb(163_0_152/0.18),transparent_66%)] dark:bg-[radial-gradient(circle,rgb(163_0_152/0.35),transparent_66%)]" />
+          <div aria-hidden className="absolute -bottom-40 -start-40 size-[34rem] rounded-full bg-[radial-gradient(circle,rgb(58_48_220/0.13),transparent_66%)] dark:bg-[radial-gradient(circle,rgb(58_48_220/0.3),transparent_66%)]" />
+          <div className="relative grid gap-14 lg:grid-cols-2 lg:gap-20">
+            <div className="lg:sticky lg:top-36 lg:self-start">
+              <RevealOnScroll>
+                <p className="text-base font-medium text-brand-accent">{eyebrow}</p>
+              </RevealOnScroll>
+              <SplitHeading text={title} className="section-title mt-4 !text-[clamp(2.1rem,1.3rem+2.4vw,3.5rem)]" />
+              <RevealOnScroll>
+                <p className="mt-6 max-w-lg text-pretty text-base leading-relaxed text-muted-foreground md:text-lg md:leading-relaxed">{subtitle}</p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Magnetic>
+                    <Button asChild size="lg" className="h-12 px-6">
+                      <Link href={`${baseHref}/contact`}>
+                        {primaryCta}
+                        <ArrowRight className={cn("h-4 w-4", rtl && "rotate-180")} />
+                      </Link>
+                    </Button>
+                  </Magnetic>
+                  <Magnetic>
+                    <Button asChild size="lg" variant="outline" className="h-12 px-6">
+                      <Link href={`${baseHref}/services`}>{secondaryCta}</Link>
+                    </Button>
+                  </Magnetic>
                 </div>
-              </div>
-
-              <div className="lg:col-span-7">
-                <div data-process-grid className="grid gap-4 sm:grid-cols-2">
-                  {steps.map((step, index) => {
-                    const Icon = icons[index % icons.length]
-
-                    return (
-                      <article
-                        key={step.title}
-                        data-process-card
-                        className="group relative overflow-hidden rounded-2xl border bg-background/70 p-5 opacity-0 shadow-sm backdrop-blur transition-colors duration-300 hover:border-primary/35 hover:shadow-lg hover:shadow-primary/10"
-                      >
-                        <div aria-hidden className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-primary/10 blur-2xl transition group-hover:bg-primary/20" />
-                        <div className="relative mb-5 flex items-center justify-between">
-                          <span data-process-icon className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary">
-                            <Icon className="h-5 w-5" />
-                          </span>
-                          <span data-process-number className="text-4xl font-bold tracking-tight text-primary/10">0{index + 1}</span>
-                        </div>
-                        <h3 data-process-copy className="relative text-lg font-semibold">{step.title}</h3>
-                        <p data-process-copy className="relative mt-3 text-sm leading-7 text-muted-foreground">{step.body}</p>
-                      </article>
-                    )
-                  })}
-                </div>
-              </div>
+              </RevealOnScroll>
             </div>
+
+            <ol className="grid list-none gap-6 lg:gap-10">
+              {steps.map((step, index) => {
+                const Icon = icons[index % icons.length]
+                return (
+                  <li
+                    key={step.title}
+                    data-process-step
+                    style={{ "--i": index } as CSSProperties}
+                    className="sticky top-[calc(6rem+var(--i)*0.85rem)] lg:top-[calc(8.5rem+var(--i)*1.25rem)]"
+                  >
+                    <article
+                      data-process-card
+                      className={cn(
+                        "relative flex min-h-[17rem] origin-top flex-col justify-between gap-10 overflow-hidden rounded-[2rem] p-6 shadow-[0_-14px_40px_-18px_rgb(20_10_70/0.55)] ring-1 ring-white/15 sm:p-9 lg:min-h-[21rem]",
+                        index % 2 ? "brand-panel-navy" : "brand-panel",
+                      )}
+                    >
+                      <span
+                        aria-hidden
+                        className="absolute -bottom-10 end-4 select-none text-[13rem] font-extrabold leading-none tracking-tighter text-white/10 sm:text-[17rem]"
+                      >
+                        {(index + 1).toLocaleString(locale === "fa" ? "fa-IR" : locale === "ar" ? "ar-EG" : "en")}
+                      </span>
+                      <span data-process-icon className="inline-flex size-14 items-center justify-center rounded-2xl bg-white text-brand-purple shadow-lg shadow-black/20 sm:size-16">
+                        <Icon className="size-7" />
+                      </span>
+                      <div className="relative">
+                        <h3 className="text-balance text-2xl font-semibold leading-tight tracking-tight sm:text-3xl rtl:leading-snug rtl:tracking-normal">{step.title}</h3>
+                        <p className="mt-3 max-w-md text-pretty text-base leading-relaxed text-white/85 rtl:leading-loose">{step.body}</p>
+                      </div>
+                      <span aria-hidden data-process-shade className="absolute inset-0 bg-[#0b0820] opacity-0" />
+                    </article>
+                  </li>
+                )
+              })}
+            </ol>
           </div>
-        </RevealOnScroll>
+        </div>
       </div>
     </section>
   )

@@ -152,7 +152,7 @@ export function AboutPageContent({ locale, content: c }: AboutPageContentProps) 
   return (
     <div ref={rootRef} className="container mx-auto px-4 py-16 md:py-24">
       <section data-about-section="hero">
-        <h1 data-about-hero className="text-3xl font-bold tracking-tight opacity-0 sm:text-4xl">
+        <h1 data-about-hero className=" opacity-0 text-4xl font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-6xl rtl:leading-snug rtl:tracking-normal sm:rtl:text-5xl">
           {c.title}
         </h1>
         <p data-about-hero className="mt-3 max-w-2xl text-muted-foreground opacity-0">

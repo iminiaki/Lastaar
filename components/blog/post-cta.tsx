@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { ArrowRight, Check, MessagesSquare } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import type { Locale } from "@/lib/i18n"

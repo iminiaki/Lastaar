@@ -9,55 +9,52 @@ gsap.registerPlugin(ScrollTrigger)
 
 export function SmoothScroll() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-
-    // Skip Lenis on coarse pointers — native scroll is smoother and cheaper on touch.
-    if (window.matchMedia("(pointer: coarse)").matches) return
-
-    const lenis = new Lenis({
-      duration: 1.0,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      smoothTouch: false,
-      touchMultiplier: 1.5,
-    })
-
-    let rafId = 0
-    function raf(time: number) {
-      lenis.raf(time)
-      rafId = requestAnimationFrame(raf)
-    }
-    rafId = requestAnimationFrame(raf)
-
-    // Keep ScrollTrigger in sync without forcing a full refresh every frame.
-    const onScroll = () => {
-      ScrollTrigger.update()
-    }
-    lenis.on("scroll", onScroll)
-
-    // Debounce refresh — ResizeObserver used to call refresh on every layout
-    // tick while images/sections loaded, which made the homepage feel laggy.
+    // Sections stream in and images load after ScrollTrigger has measured, so measure again once the
+    // page's height settles. Needed on touch screens too, where Lenis does not run.
     let refreshTimer = 0
     const scheduleRefresh = () => {
       window.clearTimeout(refreshTimer)
-      refreshTimer = window.setTimeout(() => {
-        ScrollTrigger.refresh()
-      }, 250)
+      refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 250)
     }
-
+    let height = 0
+    const resizeObserver = new ResizeObserver(([entry]) => {
+      const next = Math.round(entry.contentRect.height)
+      if (next === height) return
+      height = next
+      scheduleRefresh()
+    })
+    resizeObserver.observe(document.body)
     window.addEventListener("load", scheduleRefresh)
 
-    const resizeObserver = new ResizeObserver(scheduleRefresh)
-    resizeObserver.observe(document.body)
-
-    const initialRefresh = window.setTimeout(scheduleRefresh, 600)
-
-    return () => {
+    const stopRefresh = () => {
       window.removeEventListener("load", scheduleRefresh)
       resizeObserver.disconnect()
-      window.clearTimeout(initialRefresh)
       window.clearTimeout(refreshTimer)
-      cancelAnimationFrame(rafId)
+    }
+
+    // Native scroll is smoother and cheaper on touch, and required under reduced motion.
+    const native =
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      window.matchMedia("(pointer: coarse)").matches
+    if (native) return stopRefresh
+
+    const lenis = new Lenis({
+      duration: 1.1,
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    })
+
+    // One clock for both: Lenis moves the page inside GSAP's tick, so scrubbed animations never lag a frame behind.
+    const tick = (time: number) => lenis.raf(time * 1000)
+    gsap.ticker.add(tick)
+    gsap.ticker.lagSmoothing(0)
+    const onScroll = () => ScrollTrigger.update()
+    lenis.on("scroll", onScroll)
+
+    return () => {
+      stopRefresh()
+      gsap.ticker.remove(tick)
+      gsap.ticker.lagSmoothing(500, 33)
       lenis.off("scroll", onScroll)
       lenis.destroy()
     }

@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { PostCard } from "@/components/blog/post-card"
 import { getDictionary, type Locale } from "@/lib/i18n"
 import { RevealOnScroll } from "@/components/gsap/reveal"
@@ -148,7 +148,7 @@ export default async function BlogPage({
         ]}
       />
       <RevealOnScroll>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 className="text-4xl font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-6xl rtl:leading-snug rtl:tracking-normal sm:rtl:text-5xl">
           {c.title}
         </h1>
       </RevealOnScroll>

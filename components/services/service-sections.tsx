@@ -1,7 +1,9 @@
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { ArrowRight, CheckCircle2, ExternalLink, Quote } from "lucide-react"
 import { StarRating } from "@/components/ui/star-rating"
 import { RevealOnScroll } from "@/components/gsap/reveal"
+import { CountUp } from "@/components/motion/count-up"
+import { SplitHeading } from "@/components/motion/split-heading"
 import { PlanContactDialog } from "@/components/plan-contact-dialog"
 import { PortfolioCard } from "@/components/portfolio/portfolio-card"
 import { googleMapsUrl, googleReviews } from "@/components/home/google-reviews"
@@ -33,10 +35,12 @@ export function SectionHeading({
 }) {
   return (
     <div className="mb-8 max-w-3xl">
-      {eyebrow ? <p className="mb-2 text-sm font-medium text-fuchsia-700 dark:text-fuchsia-300">{eyebrow}</p> : null}
-      <h2 id={id} className="text-2xl font-semibold tracking-tight md:text-3xl">
-        {title}
-      </h2>
+      {eyebrow ? <p className="mb-2 text-sm font-medium text-brand-accent">{eyebrow}</p> : null}
+      <SplitHeading
+        id={id}
+        text={title}
+        className="text-balance text-3xl font-bold leading-tight tracking-tight md:text-[2.75rem] md:leading-[1.1] rtl:leading-snug rtl:tracking-normal"
+      />
       {subtitle ? <p className="mt-3 text-sm leading-7 text-muted-foreground md:text-base">{subtitle}</p> : null}
     </div>
   )
@@ -49,7 +53,9 @@ export function StatStrip({ stats }: { stats: { value: string; label: string }[]
       {stats.map((stat) => (
         <div key={stat.label} className="text-center">
           <dt className="sr-only">{stat.label}</dt>
-          <dd className="text-2xl font-bold tracking-tight md:text-4xl">{stat.value}</dd>
+          <dd className="text-2xl font-bold tracking-tight md:text-5xl">
+            <CountUp value={stat.value} />
+          </dd>
           <dd className="mt-1 text-xs text-muted-foreground md:text-sm">{stat.label}</dd>
         </div>
       ))}
@@ -105,7 +111,7 @@ export function PlanCard({
           {price.amount}
           {price.suffix ? <>{" "}<span className="text-sm font-normal text-muted-foreground">{price.suffix}</span></> : null}
         </p>
-        {price.alt ? <p className="mt-2 text-sm font-medium text-fuchsia-700 dark:text-fuchsia-300">{price.alt}</p> : null}
+        {price.alt ? <p className="mt-2 text-sm font-medium text-brand-accent">{price.alt}</p> : null}
       </div>
 
       <ul className="mb-6 mt-6 grid gap-2 text-sm text-muted-foreground">
@@ -163,7 +169,7 @@ export function FaqList({ faqs }: { faqs: { question: string; answer: string }[]
             <h3 className="font-semibold">{faq.question}</h3>
             <span
               aria-hidden
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-card text-fuchsia-700 dark:text-fuchsia-300 transition-transform group-open:rotate-45"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-card text-brand-accent transition-transform group-open:rotate-45"
             >
               +
             </span>
@@ -183,9 +189,10 @@ export function ReviewCards({ locale, names }: { locale: Locale; names: string[]
   if (reviews.length === 0) return null
 
   return (
+    <RevealOnScroll staggerChildren>
     <div className="grid gap-5 md:grid-cols-3">
       {reviews.map((review) => (
-        <figure key={review.name.en} className="flex h-full flex-col rounded-2xl border bg-card/60 p-6 backdrop-blur">
+        <figure key={review.name.en} data-animate className="flex h-full flex-col rounded-2xl border bg-card/60 p-6 backdrop-blur">
           <div className="flex items-center justify-between">
             <StarRating className="text-amber-500" label="5/5" />
             <Quote className="h-5 w-5 text-primary/40" aria-hidden />
@@ -209,6 +216,7 @@ export function ReviewCards({ locale, names }: { locale: Locale; names: string[]
         </figure>
       ))}
     </div>
+    </RevealOnScroll>
   )
 }
 
@@ -267,12 +275,13 @@ export async function ServicePortfolio({
     <section className="mt-16" aria-labelledby="selected-work">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <SectionHeading id="selected-work" title={heading.title} subtitle={heading.subtitle} />
-        <Link href={localeHref(locale, `/portfolio`)} className="mb-8 inline-flex items-center gap-1 text-sm font-medium text-fuchsia-700 dark:text-fuchsia-300 hover:underline">
+        <Link href={localeHref(locale, `/portfolio`)} className="mb-8 inline-flex items-center gap-1 text-sm font-medium text-brand-accent hover:underline">
           {t.viewPortfolio}
           <ArrowRight className="h-4 w-4 rtl:rotate-180" />
         </Link>
       </div>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <RevealOnScroll staggerChildren>
+      <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
           <PortfolioCard
             key={item.slug}
@@ -284,6 +293,7 @@ export async function ServicePortfolio({
           />
         ))}
       </div>
+      </RevealOnScroll>
     </section>
   )
 }

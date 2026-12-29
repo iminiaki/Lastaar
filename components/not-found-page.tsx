@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { useEffect, useMemo, useRef } from "react"
 import gsap from "gsap"
 import { motion } from "framer-motion"

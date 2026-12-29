@@ -1,6 +1,7 @@
 import { PostCard } from "@/components/blog/post-card"
 import type { Locale } from "@/lib/i18n"
 import { RevealOnScroll } from "@/components/gsap/reveal"
+import { SplitHeading } from "@/components/motion/split-heading"
 import { getDictionary } from "@/lib/i18n"
 import { findPosts } from "@/lib/payload-queries"
 
@@ -21,16 +22,16 @@ export async function LatestPosts({
   ])
 
   return (
-    <section className="py-16 md:py-24" style={{ contentVisibility: "auto", containIntrinsicSize: "1000px" }}>
+    <section className="py-16 md:py-24">
       <div className="container mx-auto px-4">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
-          <p className="mt-3 text-muted-foreground">{subtitle}</p>
+        <div className="grid items-end gap-5 lg:grid-cols-[1.5fr_1fr] lg:gap-16">
+          <SplitHeading text={title} className="section-title" />
+          <p className="max-w-md text-pretty text-lg leading-relaxed text-muted-foreground lg:justify-self-end">{subtitle}</p>
         </div>
-        <RevealOnScroll className="mt-10" staggerChildren stagger={0.11} start="top 88%">
+        <RevealOnScroll className="mt-12 md:mt-16" staggerChildren>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {posts.map((p) => (
-              <div key={(p as any).slug} data-animate className="h-full">
+              <div key={(p as any).slug} className="h-full">
                 <PostCard
                   href={`${baseHref}/blog/${(p as any).slug}`}
                   title={(p as any).title}

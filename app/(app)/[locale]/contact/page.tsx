@@ -3,7 +3,7 @@ import { services } from "@/lib/content"
 import { ContactForm } from "@/components/contact-form"
 import { RevealOnScroll } from "@/components/gsap/reveal"
 import { Mail, MapPinHouse, MessageCircle, Phone, MailCheck } from "lucide-react"
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { buildPageMetadata, getPageTopic } from "@/lib/metadata"
 import { SOCIAL_LINKS } from "@/lib/social-links"
 import { buildBreadcrumbSchema, buildWebPageSchema, JsonLd } from "@/lib/seo-schema"
@@ -131,7 +131,7 @@ export default async function ContactPage({ params }: Params) {
         ]}
       />
       <header className="max-w-2xl">
-        <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-5xl">{t.h1}</h1>
+        <h1 className="text-balance text-4xl font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-6xl rtl:leading-snug rtl:tracking-normal sm:rtl:text-5xl">{t.h1}</h1>
         <p className="mt-4 text-base leading-8 text-muted-foreground">{t.intro}</p>
       </header>
 

@@ -1,7 +1,7 @@
 "use client"
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react"
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import { Bot, MessageCircleMore, Send, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { isRTL, type Locale } from "@/lib/i18n"

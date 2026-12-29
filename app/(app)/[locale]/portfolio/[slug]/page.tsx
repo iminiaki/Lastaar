@@ -1,4 +1,4 @@
-import Link from "next/link"
+import Link from "@/components/transition-link"
 import Image from "next/image"
 import { notFound } from "next/navigation"
 import { ArrowRight, BriefcaseBusiness, Layers3, Sparkles } from "lucide-react"
