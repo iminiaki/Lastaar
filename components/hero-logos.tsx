@@ -1,25 +1,12 @@
 "use client"
 
-import Image from "next/image"
-import { useId, type ComponentType } from "react"
-import { motion } from "motion/react"
-import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe"
-import { Tilt } from "@/components/motion/tilt"
-
-interface IntegrationItem {
-  id: string
-  icon: ComponentType<{ className?: string }>
-  x: number
-  y: number
-  path: string
-  delay: number
-}
+import { useId } from "react"
 
 function useSvgId(suffix: string) {
   return `${useId().replace(/:/g, "")}-${suffix}`
 }
 
-const FigmaLogo = ({ className }: { className?: string }) => (
+export const FigmaLogo = ({ className }: { className?: string }) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19 28" fill="none" className={className}>
     <path
       d="M9.19782 13.7949C9.19782 7.6656 18.3948 7.6656 18.3948 13.7949C18.3948 19.9242 9.19782 19.9242 9.19782 13.7949ZM0.000862536 22.9918C0.000522523 22.3879 0.119222 21.7899 0.350175 21.2318C0.581128 20.6738 0.919805 20.1668 1.34684 19.7398C1.77388 19.3127 2.2809 18.9741 2.83891 18.7431C3.39692 18.5122 3.99499 18.3935 4.59891 18.3938H9.19695V22.9918C9.19695 29.1211 0 29.1211 0 22.9918H0.000862536ZM9.19782 -0.000113647V9.19684H13.7959C19.9252 9.19684 19.9252 -0.000113647 13.7959 -0.000113647H9.19782ZM0.000862536 4.59793C0.000522523 5.20185 0.119222 5.79992 0.350175 6.35793C0.581128 6.91594 0.919805 7.42296 1.34684 7.85C1.77388 8.27704 2.2809 8.61571 2.83891 8.84667C3.39692 9.07762 3.99499 9.19632 4.59891 9.19598H9.19695V-0.000975834H4.59891C3.99499 -0.00131585 3.39692 0.117384 2.83891 0.348337C2.2809 0.57929 1.77388 0.917967 1.34684 1.345C0.919805 1.77204 0.581128 2.27906 0.350175 2.83707C0.119222 3.39509 0.000522523 3.99315 0.000862536 4.59707V4.59793ZM0.000862536 13.7949C0.000522523 14.3988 0.119222 14.9969 0.350175 15.5549C0.581128 16.1129 0.919805 16.6199 1.34684 17.047C1.77388 17.474 2.2809 17.8127 2.83891 18.0436C3.39692 18.2746 3.99499 18.3941 4.59891 18.3938H9.19695V9.19598H4.59891C3.99499 9.19564 3.39692 9.31434 2.83891 9.54529C2.2809 9.77624 1.77388 10.1149 1.34684 10.542C0.919805 10.969 0.581128 11.476 0.350175 12.034C0.119222 12.592 0.000522523 13.1901 0.000862536 13.794V13.7949Z"
@@ -28,7 +15,7 @@ const FigmaLogo = ({ className }: { className?: string }) => (
   </svg>
 )
 
-const ClaudeLogo = ({ className }: { className?: string }) => {
+export const ClaudeLogo = ({ className }: { className?: string }) => {
   const clipId = useSvgId("claude")
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" fill="none" className={className}>
@@ -47,7 +34,7 @@ const ClaudeLogo = ({ className }: { className?: string }) => {
   )
 }
 
-const ShadcnLogo = ({ className }: { className?: string }) => (
+export const ShadcnLogo = ({ className }: { className?: string }) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26" fill="none" className={className}>
     <path
       d="M22.5551 13.4553L13.4551 22.5553M20.7351 3.44531L3.44507 20.7353"
@@ -58,7 +45,7 @@ const ShadcnLogo = ({ className }: { className?: string }) => (
   </svg>
 )
 
-const ReactLogo = ({ className }: { className?: string }) => (
+export const ReactLogo = ({ className }: { className?: string }) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" fill="none" className={className}>
     <path
       d="M25.3376 13.9997C25.3376 12.3326 23.7754 10.8719 21.2927 9.9164C21.3266 9.7064 21.3826 9.48473 21.4094 9.28056C21.6626 6.87956 21.0909 5.14706 19.8006 4.40156C18.3597 3.56856 16.3204 4.18456 14.2577 5.84706C12.1916 4.1869 10.1499 3.5709 8.71257 4.40156C7.42107 5.14706 6.8459 6.87956 7.10373 9.28056C7.12473 9.48473 7.1819 9.7064 7.21457 9.9164C4.73307 10.8719 3.1709 12.3326 3.1709 13.9997C3.1709 15.6669 4.73307 17.1276 7.21457 18.0831C7.1819 18.2931 7.12473 18.5147 7.10373 18.7189C6.8494 21.1199 7.42107 22.8524 8.71257 23.5979C9.15123 23.8464 9.6494 23.9736 10.1534 23.9666C11.6826 23.826 13.1231 23.1865 14.2531 22.1466C15.3833 23.1867 16.8243 23.8263 18.3539 23.9666C18.8588 23.9737 19.3564 23.8465 19.7959 23.5979C21.0862 22.8524 21.6626 21.1199 21.4047 18.7189C21.3826 18.5147 21.3266 18.2931 21.2881 18.0831C23.7754 17.1276 25.3376 15.6669 25.3376 13.9997ZM18.3259 5.19373C18.6356 5.18671 18.9415 5.26199 19.2126 5.4119C20.0677 5.90656 20.4434 7.2704 20.2439 9.15923C20.2299 9.2829 20.1937 9.41823 20.1762 9.54423C19.1939 9.26034 18.1945 9.05695 17.1779 8.93406C16.5629 8.11245 15.8812 7.34295 15.1397 6.6334C16.0254 5.83254 17.1396 5.3291 18.3259 5.19373ZM9.0894 15.4382C9.29007 15.8349 9.48023 16.2316 9.70657 16.6247C9.9329 17.0179 10.1674 17.3901 10.4066 17.7552C9.77354 17.646 9.14751 17.4995 8.53173 17.3166C8.67987 16.6799 8.86609 16.0526 9.0894 15.4382ZM8.53057 10.6829C9.14634 10.4999 9.77237 10.3535 10.4054 10.2442C10.1658 10.6082 9.93251 10.9851 9.7054 11.3747C9.4779 11.7656 9.2889 12.1646 9.08823 12.5612C8.86579 11.9468 8.6799 11.3207 8.53057 10.6829ZM9.68323 13.9997C9.99317 13.3018 10.339 12.6203 10.7192 11.9581C11.105 11.2954 11.5235 10.6537 11.9746 10.0331C12.6967 9.9619 13.4562 9.9164 14.2542 9.9164C15.0515 9.91718 15.8106 9.95606 16.5316 10.0331C16.9827 10.6552 17.4028 11.2992 17.7904 11.9627C18.17 12.6246 18.5149 13.3036 18.8252 13.9997C18.2048 15.3982 17.4412 16.7287 16.5467 17.9699C15.022 18.1268 13.4853 18.1268 11.9606 17.9699C11.5146 17.3479 11.0996 16.7042 10.7169 16.0414C10.3374 15.3791 9.99241 14.6976 9.68323 13.9997ZM18.8019 16.6247C19.0352 16.2316 19.2196 15.8349 19.4202 15.4382C19.6427 16.0535 19.8286 16.68 19.9779 17.3177C19.3615 17.4983 18.7356 17.6447 18.1031 17.7564C18.3387 17.3901 18.5744 17.0156 18.7996 16.6247H18.8019ZM19.4202 12.5612C19.2196 12.1646 19.0294 11.7679 18.8019 11.3747C18.5794 10.9909 18.3459 10.6136 18.1019 10.2431C18.735 10.3535 19.3596 10.4997 19.9756 10.6817C19.8275 11.3188 19.6413 11.9465 19.4179 12.5612H19.4202ZM14.2531 7.3964C14.7197 7.83429 15.1592 8.29823 15.5714 8.78823C15.1397 8.76412 14.7007 8.75129 14.2542 8.74973C13.5846 8.7474 13.3676 8.7649 12.9347 8.78823C13.347 8.29823 13.7864 7.83429 14.2531 7.3964ZM9.2959 5.41306C9.56694 5.26316 9.87291 5.18787 10.1826 5.1949C11.368 5.33041 12.4812 5.8334 13.3664 6.6334C12.6249 7.34295 11.9432 8.11245 11.3282 8.93406C10.3125 9.05695 9.3134 9.26073 8.33107 9.5454C8.31357 9.41823 8.27623 9.2829 8.2634 9.15923C8.0639 7.2704 8.43957 5.90773 9.2959 5.41306ZM4.33757 13.9997C4.33757 12.9497 5.4739 11.8647 7.4234 11.0761C7.67773 12.0759 8.0114 13.0536 8.42207 13.9997C8.0114 14.9459 7.67773 15.9247 7.4234 16.9234C5.4739 16.1347 4.33757 15.0497 4.33757 13.9997ZM9.2959 22.5876C8.43957 22.0941 8.0639 20.7291 8.2634 18.8402C8.27623 18.7166 8.31357 18.5812 8.33107 18.4541C9.31262 18.738 10.3097 18.9417 11.3224 19.0654C11.9422 19.8902 12.6277 20.6635 13.3722 21.3777C11.7144 22.6716 10.2059 23.1137 9.2959 22.5876ZM12.9242 19.2101C13.3598 19.2357 13.8031 19.249 14.2542 19.2497C14.7053 19.249 15.1483 19.2357 15.5831 19.2101C15.1683 19.7085 14.7241 20.1819 14.2531 20.6276C13.7824 20.1819 13.3387 19.7085 12.9242 19.2101ZM19.2126 22.5876C18.3002 23.1137 16.7917 22.6716 15.1292 21.3766C15.8752 20.6641 16.5608 19.8911 17.1791 19.0654C18.1912 18.9421 19.1919 18.738 20.1716 18.4552C20.1891 18.5812 20.2252 18.7166 20.2392 18.8402C20.4434 20.7291 20.0666 22.0941 19.2126 22.5876ZM21.0792 16.9246C20.8263 15.9247 20.4939 14.9467 20.0852 13.9997C20.4967 13.0508 20.8296 12.0759 21.0839 11.0749C23.0334 11.8647 24.1709 12.9497 24.1709 13.9997C24.1709 15.0497 23.0334 16.1347 21.0839 16.9246H21.0792Z"
@@ -71,7 +58,7 @@ const ReactLogo = ({ className }: { className?: string }) => (
   </svg>
 )
 
-const MotionLogo = ({ className }: { className?: string }) => {
+export const MotionLogo = ({ className }: { className?: string }) => {
   const clipId = useSvgId("motion")
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" fill="none" className={className}>
@@ -90,7 +77,7 @@ const MotionLogo = ({ className }: { className?: string }) => {
   )
 }
 
-const TailwindLogo = ({ className }: { className?: string }) => {
+export const TailwindLogo = ({ className }: { className?: string }) => {
   const clipId = useSvgId("tailwind")
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" fill="none" className={className}>
@@ -106,211 +93,5 @@ const TailwindLogo = ({ className }: { className?: string }) => {
         </clipPath>
       </defs>
     </svg>
-  )
-}
-
-const integrations: IntegrationItem[] = [
-  {
-    id: "figma",
-    icon: FigmaLogo,
-    x: 110,
-    y: 90,
-    path: "M 270 205 V 105 Q 270 90 255 90 H 110",
-    delay: 0.1,
-  },
-  {
-    id: "claude",
-    icon: ClaudeLogo,
-    x: 360,
-    y: 70,
-    path: "M 294 205 V 85 Q 294 70 309 70 H 360",
-    delay: 0.2,
-  },
-  {
-    id: "shadcn",
-    icon: ShadcnLogo,
-    x: 160,
-    y: 205,
-    path: "M 250 205 H 160",
-    delay: 0.3,
-  },
-  {
-    id: "react",
-    icon: ReactLogo,
-    x: 480,
-    y: 205,
-    path: "M 314 205 H 480",
-    delay: 0.4,
-  },
-  {
-    id: "motion",
-    icon: MotionLogo,
-    x: 282,
-    y: 325,
-    path: "M 282 205 V 325",
-    delay: 0.6,
-  },
-  {
-    id: "tailwind",
-    icon: TailwindLogo,
-    x: 450,
-    y: 310,
-    path: "M 314 215 V 295 Q 314 310 329 310 H 450",
-    delay: 0.7,
-  },
-]
-
-function AnimatedPath({ d, id, delay }: { d: string; id: string; delay: number }) {
-  const reduceMotion = useReducedMotionSafe()
-
-  return (
-    <>
-      <path d={d} stroke="currentColor" strokeWidth="1" fill="none" className="text-foreground/20" />
-      {reduceMotion ? null : (
-        <motion.path
-          d={d}
-          stroke={`url(#${id})`}
-          strokeWidth="2"
-          fill="none"
-          strokeDasharray="40 160"
-          initial={{ strokeDashoffset: 200 }}
-          animate={{ strokeDashoffset: -200 }}
-          transition={{
-            duration: 4,
-            repeat: Infinity,
-            ease: "linear",
-            delay,
-          }}
-        />
-      )}
-      <defs>
-        <linearGradient id={id} gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="transparent" />
-          <stop offset="50%" stopColor="var(--primary)" stopOpacity="0.85" />
-          <stop offset="100%" stopColor="transparent" />
-        </linearGradient>
-      </defs>
-    </>
-  )
-}
-
-function IntegrationDiagram() {
-  const containerId = useSvgId("integrations")
-  const reduceMotion = useReducedMotionSafe()
-
-  return (
-    <div className="relative h-full w-full">
-      <svg
-        className="pointer-events-none absolute inset-0 h-full w-full text-border"
-        viewBox="0 0 564 410"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden
-      >
-        {integrations.map((integration) => (
-          <AnimatedPath
-            key={integration.id}
-            d={integration.path}
-            id={`${containerId}-${integration.id}`}
-            delay={integration.delay}
-          />
-        ))}
-      </svg>
-
-      {/* Slow rings around the logo */}
-      {reduceMotion
-        ? null
-        : [38, 62].map((size, i) => (
-            <motion.div
-              key={size}
-              aria-hidden
-              className="absolute top-1/2 left-1/2 aspect-square rounded-full border border-dashed border-brand-purple/25 dark:border-brand-purple-light/25"
-              style={{ width: `${size}%`, x: "-50%", y: "-50%" }}
-              animate={{ rotate: i ? -360 : 360 }}
-              transition={{ duration: 50 + i * 30, repeat: Infinity, ease: "linear" }}
-            />
-          ))}
-
-      <div className="absolute top-1/2 left-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-2xl border border-white/60 bg-background p-1.5 shadow-[0_18px_50px_-8px_rgb(163_0_152/0.45)] sm:rounded-3xl sm:p-2.5 dark:border-white/15">
-        <div className="rounded-xl border p-2 sm:rounded-2xl sm:p-3.5">
-          {/* A ready-made 96px file served as is: the image optimizer's AVIF encode of the full
-              512px logo at w=96 hangs on the server, which left the stage empty on 2x screens. */}
-          <Image
-            src="/lastaar-logo-96.png"
-            alt="Lastaar"
-            width={48}
-            height={48}
-            unoptimized
-            className="size-7 object-contain sm:size-12"
-          />
-        </div>
-        {reduceMotion
-          ? null
-          : [0, 1].map((i) => (
-              <motion.div
-                key={i}
-                aria-hidden
-                className="absolute inset-0 rounded-2xl border-2 border-brand-purple/40 sm:rounded-3xl dark:border-brand-purple-light/40"
-                animate={{ scale: [1, 1.7], opacity: [0.6, 0] }}
-                transition={{ duration: 3, repeat: Infinity, delay: i * 1.5, ease: "easeOut" }}
-              />
-            ))}
-      </div>
-
-      {integrations.map((integration, i) => {
-        const Icon = integration.icon
-        return (
-          <motion.div
-            key={integration.id}
-            initial={reduceMotion ? false : { opacity: 0, scale: 0 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: "spring", stiffness: 240, damping: 16, delay: 0.5 + integration.delay }}
-            style={{
-              left: `${(integration.x / 564) * 100}%`,
-              top: `${(integration.y / 410) * 100}%`,
-              x: "-50%",
-              y: "-50%",
-            }}
-            className="absolute z-10"
-          >
-            <motion.div
-              className="flex size-10 items-center justify-center rounded-xl border bg-background text-foreground shadow-lg shadow-brand-navy/10 transition-colors duration-300 hover:border-brand-purple hover:bg-brand-purple hover:text-white sm:size-14 sm:rounded-2xl"
-              animate={reduceMotion ? undefined : { y: [0, i % 2 ? 7 : -7, 0] }}
-              whileHover={reduceMotion ? undefined : { scale: 1.15 }}
-              transition={{
-                y: { duration: 4 + (i % 3), repeat: Infinity, ease: "easeInOut", delay: i * 0.3 },
-                scale: { type: "spring", stiffness: 300, damping: 14 },
-              }}
-            >
-              <Icon className="size-5 sm:size-7" />
-            </motion.div>
-          </motion.div>
-        )
-      })}
-    </div>
-  )
-}
-
-export function HeroIntegrations() {
-  return (
-    <div data-hero-visual className="mx-auto w-full max-w-xl lg:max-w-none">
-      <Tilt
-        max={9}
-        className="flex aspect-[564/430] w-full items-center justify-center rounded-[2rem] border border-white/70 bg-white/55 p-5 shadow-[0_40px_90px_-30px_rgb(30_27_107/0.35)] backdrop-blur-xl sm:rounded-[2.5rem] sm:p-8 dark:border-white/12 dark:bg-white/[0.045] dark:shadow-[0_40px_100px_-30px_rgb(163_0_152/0.45)]"
-      >
-        <div
-          aria-hidden
-          className="absolute inset-0 rounded-[inherit] opacity-20 [mask-image:radial-gradient(circle,#000,transparent_72%)]"
-          style={{
-            backgroundImage: "radial-gradient(circle, var(--foreground) 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-          }}
-        />
-        <div aria-hidden className="absolute inset-0 rounded-[inherit] bg-[radial-gradient(circle_at_50%_50%,rgb(195_89_188/0.28),transparent_48%)]" />
-        <div className="relative z-10 h-full w-full">
-          <IntegrationDiagram />
-        </div>
-      </Tilt>
-    </div>
   )
 }
