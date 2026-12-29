@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useRef } from "react"
+import { useRef, type CSSProperties } from "react"
 import { ArrowRight, ClipboardList, Compass, Rocket, Sparkles } from "lucide-react"
 import { RevealOnScroll } from "@/components/gsap/reveal"
 import { Button } from "@/components/ui/button"
@@ -40,45 +40,35 @@ export function ProcessSection({
   const rtl = isRTL(locale)
   const sectionRef = useRef<HTMLElement | null>(null)
 
-  // A line runs down the steps with the scroll, and each step lights up as the line reaches it.
-  useGsapScope(sectionRef, (gsap, root) => {
-    gsap.fromTo(
-      "[data-process-line]",
-      { scaleY: 0 },
-      {
-        scaleY: 1,
-        ease: "none",
-        scrollTrigger: { trigger: "[data-process-steps]", start: "top 62%", end: "bottom 62%", scrub: 0.4 },
-      },
-    )
-    gsap.utils.toArray<HTMLElement>("[data-process-step]").forEach((step) => {
-      step.dataset.on = "false"
-      const q = gsap.utils.selector(step)
-      gsap.from(q("[data-process-card]"), {
-        x: rtl ? -70 : 70,
-        opacity: 0,
-        duration: 1,
-        ease: "power4.out",
-        scrollTrigger: { trigger: step, start: "top 88%", once: true },
-      })
-      gsap.fromTo(
-        q("[data-process-icon]"),
-        { scale: 0.8 },
-        {
-          scale: 1,
-          duration: 0.6,
-          ease: "back.out(3)",
-          scrollTrigger: {
-            trigger: step,
-            start: "top 58%",
-            toggleActions: "play none none reverse",
-            onEnter: () => (step.dataset.on = "true"),
-            onLeaveBack: () => (step.dataset.on = "false"),
-          },
-        },
-      )
+  // The cards are sticky (CSS). As the next ones slide over a card, it shrinks back and dims, from the
+  // moment it sticks until the last card has landed on the stack.
+  useGsapScope(sectionRef, (gsap) => {
+    const cards = gsap.utils.toArray<HTMLElement>("[data-process-step]")
+    const last = cards[cards.length - 1]
+    const stuckAt = (el: HTMLElement) => parseFloat(getComputedStyle(el).top) || 0
+    cards.slice(0, -1).forEach((card, i) => {
+      const covered = cards.length - 1 - i
+      const scrollTrigger = {
+        trigger: card,
+        start: () => `top ${stuckAt(card)}`,
+        endTrigger: last,
+        end: () => `top ${stuckAt(last)}`,
+        scrub: true,
+        invalidateOnRefresh: true,
+      }
+      gsap.to(card.querySelector("[data-process-card]"), { scale: 1 - covered * 0.045, ease: "none", scrollTrigger })
+      gsap.to(card.querySelector("[data-process-shade]"), { opacity: Math.min(0.5, covered * 0.16), ease: "none", scrollTrigger })
     })
-    return () => root.querySelectorAll<HTMLElement>("[data-process-step]").forEach((s) => delete s.dataset.on)
+    // Each icon springs up as its card comes in.
+    cards.forEach((card) => {
+      gsap.from(card.querySelector("[data-process-icon]"), {
+        scale: 0.3,
+        rotate: rtl ? 60 : -60,
+        duration: 0.9,
+        ease: "back.out(2.4)",
+        scrollTrigger: { trigger: card, start: "top 72%", toggleActions: "play none none reverse" },
+      })
+    })
   }, [steps.length, rtl])
 
   return (
@@ -113,32 +103,37 @@ export function ProcessSection({
               </RevealOnScroll>
             </div>
 
-            <ol data-process-steps className="relative grid list-none gap-5">
-              <span aria-hidden className="absolute bottom-10 start-7 top-10 w-0.5 -translate-x-1/2 rounded-full bg-border rtl:translate-x-1/2">
-                <span data-process-line className="block h-full w-full origin-top rounded-full bg-gradient-to-b from-brand-navy to-brand-purple dark:from-brand-purple dark:to-brand-purple-light" />
-              </span>
+            <ol className="grid list-none gap-6 lg:gap-10">
               {steps.map((step, index) => {
                 const Icon = icons[index % icons.length]
                 return (
-                  <li key={step.title} data-process-step className="group relative flex gap-5 sm:gap-7">
-                    <span
-                      data-process-icon
-                      className="relative z-10 mt-6 inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-brand-purple text-white shadow-lg shadow-brand-purple/30 ring-8 ring-card transition-colors duration-500 group-data-[on=false]:bg-muted group-data-[on=false]:text-muted-foreground group-data-[on=false]:shadow-none"
-                    >
-                      <Icon className="size-6" />
-                    </span>
+                  <li
+                    key={step.title}
+                    data-process-step
+                    style={{ "--i": index } as CSSProperties}
+                    className="sticky top-[calc(6rem+var(--i)*0.85rem)] lg:top-[calc(8.5rem+var(--i)*1.25rem)]"
+                  >
                     <article
                       data-process-card
-                      className="relative flex-1 overflow-hidden rounded-3xl border border-brand-purple/25 bg-background/80 p-6 transition-colors duration-500 group-data-[on=false]:border-border sm:p-8 dark:border-brand-purple-light/30"
+                      className={cn(
+                        "relative flex min-h-[17rem] origin-top flex-col justify-between gap-10 overflow-hidden rounded-[2rem] p-6 shadow-[0_-14px_40px_-18px_rgb(20_10_70/0.55)] ring-1 ring-white/15 sm:p-9 lg:min-h-[21rem]",
+                        index % 2 ? "brand-panel-navy" : "brand-panel",
+                      )}
                     >
                       <span
                         aria-hidden
-                        className="absolute -top-3 end-4 select-none text-[6.5rem] font-extrabold leading-none tracking-tighter text-brand-purple/10 transition-colors duration-500 group-data-[on=false]:text-foreground/[0.04] dark:text-brand-purple-light/20"
+                        className="absolute -bottom-10 end-4 select-none text-[13rem] font-extrabold leading-none tracking-tighter text-white/10 sm:text-[17rem]"
                       >
-                        {index + 1}
+                        {(index + 1).toLocaleString(locale === "fa" ? "fa-IR" : locale === "ar" ? "ar-EG" : "en")}
                       </span>
-                      <h3 className="relative max-w-[80%] text-xl font-semibold tracking-tight sm:text-2xl">{step.title}</h3>
-                      <p className="relative mt-3 text-pretty text-base leading-relaxed text-muted-foreground rtl:leading-loose">{step.body}</p>
+                      <span data-process-icon className="inline-flex size-14 items-center justify-center rounded-2xl bg-white text-brand-purple shadow-lg shadow-black/20 sm:size-16">
+                        <Icon className="size-7" />
+                      </span>
+                      <div className="relative">
+                        <h3 className="text-balance text-2xl font-semibold leading-tight tracking-tight sm:text-3xl rtl:leading-snug rtl:tracking-normal">{step.title}</h3>
+                        <p className="mt-3 max-w-md text-pretty text-base leading-relaxed text-white/85 rtl:leading-loose">{step.body}</p>
+                      </div>
+                      <span aria-hidden data-process-shade className="absolute inset-0 bg-[#0b0820] opacity-0" />
                     </article>
                   </li>
                 )

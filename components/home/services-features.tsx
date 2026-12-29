@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { GlowingEffect } from "@/components/ui/glowing-effect"
 import { useGsapScope } from "@/hooks/use-gsap-scope"
 import type { Locale } from "@/lib/i18n"
+import { SERVICE_ICONS } from "@/lib/service-icons"
 import { cn } from "@/lib/utils"
 
 type Item = {
@@ -19,8 +20,6 @@ type Item = {
   href: string
   cta: string
 }
-
-const serviceImages = ["/services/code.png", "/services/Design.png", "/services/SEO.png", "/services/ADs.png"] as const
 
 export function ServicesFeatures({
   locale,
@@ -89,7 +88,7 @@ export function ServicesFeatures({
                         className={cn("pointer-events-none absolute end-5 top-6 w-32 sm:end-9 sm:top-9 sm:w-44", featured && "lg:w-52")}
                       >
                         <Image
-                          src={serviceImages[i % serviceImages.length]}
+                          src={SERVICE_ICONS[i % SERVICE_ICONS.length]}
                           alt=""
                           width={208}
                           height={180}

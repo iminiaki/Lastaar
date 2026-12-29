@@ -75,7 +75,7 @@ export function SiteFooter({
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 opacity-30 [mask-image:radial-gradient(80%_60%_at_50%_0%,#000,transparent)] bg-[linear-gradient(to_right,hsl(var(--border))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border))_1px,transparent_1px)] [background-size:24px_24px]"
       />
-      <div className="mx-4 mb-4 overflow-hidden rounded-[2rem] border bg-card/40 px-5 pt-10 sm:mx-auto sm:max-w-[calc(100%-2rem)] sm:rounded-[2.5rem] sm:px-10 sm:pt-14 xl:max-w-[78rem] 2xl:max-w-[94rem]">
+      <div className="mx-4 mb-4 overflow-hidden rounded-[2rem] border bg-card/40 px-5 pt-8 sm:mx-auto sm:max-w-[calc(100%-2rem)] sm:rounded-[2.5rem] sm:px-10 sm:pt-11 xl:max-w-[78rem] 2xl:max-w-[94rem]">
         {/* Brand row */}
         {/* <div className="mb-10 flex items-center justify-between">
           <div className="relative flex items-center gap-3">
@@ -200,7 +200,7 @@ export function SiteFooter({
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-12 flex flex-col gap-4 border-t pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-9 flex flex-col gap-3 border-t pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>{rights}</p>
           <p className="sm:order-last">{"Lastaar © " + new Date().getFullYear()}</p>
         </div>

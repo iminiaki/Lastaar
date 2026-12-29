@@ -33,89 +33,154 @@ const logos = [
   "/techs/Vue.js.svg",
 ]
 
+const NAMES: Record<string, string> = { nginex: "Nginx", payload: "Payload", PostgresSQL: "PostgreSQL", "Nuxt JS": "Nuxt", "Tailwind CSS": "Tailwind" }
+
 /** "/techs/Material UI.svg" → "Material UI" */
-const logoName = (src: string) => src.split("/").pop()!.replace(/(\.js)?\.svg$/, "")
-
-const rows = [logos.filter((_, i) => i % 2 === 0), logos.filter((_, i) => i % 2 === 1)]
-
-function LogoSet({ items, copy = false }: { items: string[]; copy?: boolean }) {
-  return (
-    <ul
-      aria-hidden={copy || undefined}
-      className={`flex shrink-0 list-none items-center gap-3 pe-3 sm:gap-5 sm:pe-5 ${copy ? "motion-reduce:hidden" : "motion-reduce:shrink motion-reduce:flex-wrap motion-reduce:justify-center"}`}
-    >
-      {items.map((src) => (
-        <li
-          key={src}
-          className="group/logo grid h-24 w-32 shrink-0 place-items-center rounded-3xl border bg-card/60 transition-colors duration-300 hover:border-brand-purple/40 sm:h-32 sm:w-44"
-        >
-          <Image
-            width={100}
-            height={100}
-            src={src}
-            alt={copy ? "" : logoName(src)}
-            loading="lazy"
-            decoding="async"
-            className="h-10 w-auto max-w-20 opacity-70 grayscale transition duration-300 group-hover/logo:scale-110 group-hover/logo:opacity-100 group-hover/logo:grayscale-0 sm:h-12 dark:invert dark:group-hover/logo:invert-0"
-          />
-        </li>
-      ))}
-    </ul>
-  )
+const logoName = (src: string) => {
+  const name = src.split("/").pop()!.replace(/(\.js)?\.svg$/, "")
+  return NAMES[name] ?? name
 }
 
+/** The rounded hexagon of the Lastaar logo. */
+const HEX = "M50 3 88 25Q91.5 27 91.5 31V69Q91.5 73 88 75L50 97 12 75Q8.5 73 8.5 69V31Q8.5 27 12 25Z"
+
+/** How far from the pointer a tile still reacts, in pixels. */
+const REACH = 210
+
+/**
+ * The stack as a honeycomb of small tiles. A wave of light keeps crossing it, and the tiles around the
+ * pointer rise towards it, turn to full colour and show their name.
+ */
 export function Partners({ title }: { locale: Locale; title: string }) {
   const sectionRef = useRef<HTMLElement>(null)
 
-  // Two belts of logos running opposite ways. Scrolling pushes them along faster; pointing at one slows it down.
   useGsapScope(sectionRef, (gsap, root) => {
-    const belts = gsap.utils.toArray<HTMLElement>("[data-belt]").map((belt, i) => {
-      const loop = gsap.fromTo(
-        belt,
-        { xPercent: i ? -50 : 0 },
-        { xPercent: i ? 0 : -50, duration: 46, ease: "none", repeat: -1, paused: true },
-      )
-      const slow = () => gsap.to(loop, { timeScale: 0.15, duration: 0.6, overwrite: true })
-      const resume = () => gsap.to(loop, { timeScale: 1, duration: 0.8, overwrite: true })
-      belt.addEventListener("mouseenter", slow)
-      belt.addEventListener("mouseleave", resume)
-      return { belt, loop, slow, resume }
+    const comb = root.querySelector<HTMLElement>("[data-comb]")!
+    const tiles = gsap.utils.toArray<HTMLElement>("[data-tech]").map((el) => {
+      const face = el.firstElementChild as HTMLElement
+      return {
+        el,
+        face,
+        scale: gsap.quickTo(face, "scale", { duration: 0.5, ease: "power3.out" }),
+        x: gsap.quickTo(face, "x", { duration: 0.5, ease: "power3.out" }),
+        y: gsap.quickTo(face, "y", { duration: 0.5, ease: "power3.out" }),
+      }
     })
-    gsap.timeline({
-      scrollTrigger: {
-        trigger: root,
-        start: "top bottom",
-        end: "bottom top",
-        onToggle: (self) => belts.forEach(({ loop }) => loop.paused(!self.isActive)),
-        onUpdate: (self) => {
-          const boost = 1 + Math.min(7, Math.abs(self.getVelocity()) / 350)
-          if (boost < 1.3) return
-          belts.forEach(({ loop }) => {
-            gsap.to(loop, { timeScale: boost, duration: 0.2, overwrite: true })
-            gsap.to(loop, { timeScale: 1, duration: 1.4, delay: 0.25, ease: "power2.out" })
-          })
-        },
+    const spot = root.querySelector<HTMLElement>("[data-comb-light]")!
+    const spotX = gsap.quickTo(spot, "x", { duration: 0.7, ease: "power3.out" })
+    const spotY = gsap.quickTo(spot, "y", { duration: 0.7, ease: "power3.out" })
+
+    // The tiles fly in from all around and lock into place, middle first.
+    gsap.from(tiles.map((t) => t.el), {
+      x: () => gsap.utils.random(-420, 420),
+      y: () => gsap.utils.random(120, 420),
+      rotate: () => gsap.utils.random(-120, 120),
+      scale: 0.2,
+      opacity: 0,
+      duration: 1.4,
+      ease: "expo.out",
+      stagger: { each: 0.025, from: "center" },
+      scrollTrigger: { trigger: comb, start: "top 82%", once: true },
+    })
+
+    const at = (el: HTMLElement) => ({ x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 })
+    let pointing = false
+    const light = (px: number, py: number, push: boolean) => {
+      for (const t of tiles) {
+        const c = at(t.el)
+        const dx = c.x - px
+        const dy = c.y - py
+        const near = Math.max(0, 1 - Math.hypot(dx, dy) / REACH)
+        t.scale(1 + near * 0.32)
+        t.x(push ? dx * near * 0.16 : 0)
+        t.y(push ? dy * near * 0.16 : near * -10)
+        t.el.style.zIndex = String(Math.round(near * 20))
+        t.el.dataset.lit = String(near > 0.55)
+      }
+    }
+
+    // With nobody pointing, the light wanders across the comb by itself.
+    const wander = { t: 0 }
+    const idle = gsap.to(wander, {
+      t: Math.PI * 2,
+      duration: 16,
+      ease: "none",
+      repeat: -1,
+      paused: true,
+      onUpdate: () => {
+        if (pointing) return
+        const x = comb.clientWidth * (0.5 + 0.44 * Math.sin(wander.t))
+        const y = comb.clientHeight * (0.5 + 0.36 * Math.sin(wander.t * 2 + 0.6))
+        light(x, y, false)
+        spotX(x)
+        spotY(y)
       },
+      scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", toggleActions: "play pause resume pause" },
     })
-    return () =>
-      belts.forEach(({ belt, slow, resume }) => {
-        belt.removeEventListener("mouseenter", slow)
-        belt.removeEventListener("mouseleave", resume)
+
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return
+      pointing = true
+      const box = comb.getBoundingClientRect()
+      const x = e.clientX - box.left
+      const y = e.clientY - box.top
+      light(x, y, true)
+      spotX(x)
+      spotY(y)
+    }
+    const leave = () => (pointing = false)
+    comb.addEventListener("pointermove", move)
+    comb.addEventListener("pointerleave", leave)
+    return () => {
+      idle.kill()
+      comb.removeEventListener("pointermove", move)
+      comb.removeEventListener("pointerleave", leave)
+      tiles.forEach(({ el }) => {
+        delete el.dataset.lit
+        el.style.zIndex = ""
       })
+    }
   })
 
   return (
     <section ref={sectionRef} className="overflow-x-clip py-16 md:py-24">
       <div className="container mx-auto px-4">
         <SplitHeading text={title} className="section-title mx-auto max-w-4xl text-center !text-[clamp(1.9rem,1.3rem+2vw,3rem)]" />
-      </div>
-      <div dir="ltr" className="mt-12 grid gap-3 [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)] sm:gap-5 md:mt-16">
-        {rows.map((items, i) => (
-          <div key={i} data-belt className="flex w-max motion-reduce:w-auto motion-reduce:justify-center">
-            <LogoSet items={items} />
-            <LogoSet items={items} copy />
-          </div>
-        ))}
+        <div className="relative mt-12 md:mt-16">
+          <ul data-comb dir="ltr" className="honeycomb relative mx-auto list-none">
+            <li aria-hidden data-comb-light className="pointer-events-none absolute left-0 top-0 !m-0 size-0 motion-reduce:hidden">
+              <span className="absolute -left-56 -top-56 size-[28rem] rounded-full bg-[radial-gradient(circle,rgb(163_0_152/0.3),transparent_65%)] dark:bg-[radial-gradient(circle,rgb(163_0_152/0.5),transparent_65%)]" />
+            </li>
+            {logos.map((src) => (
+              <li key={src} data-tech className="group/tech relative aspect-square">
+                <div className="absolute inset-0 grid place-items-center">
+                  <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 size-full overflow-visible transition-[filter] duration-500 group-data-[lit=true]/tech:drop-shadow-[0_10px_18px_rgb(163_0_152/0.5)]">
+                    <path
+                      d={HEX}
+                      strokeWidth="1.5"
+                      className="fill-card stroke-foreground/12 transition-colors duration-500 group-data-[lit=true]/tech:fill-white group-data-[lit=true]/tech:stroke-brand-purple dark:fill-[#15131f] dark:stroke-white/12"
+                    />
+                  </svg>
+                  <Image
+                    width={64}
+                    height={64}
+                    src={src}
+                    alt={logoName(src)}
+                    loading="lazy"
+                    decoding="async"
+                    className="relative h-[36%] w-auto max-w-[46%] object-contain opacity-80 grayscale transition duration-500 group-data-[lit=true]/tech:-translate-y-[22%] group-data-[lit=true]/tech:opacity-100 group-data-[lit=true]/tech:grayscale-0 dark:invert dark:group-data-[lit=true]/tech:invert-0"
+                  />
+                  <span
+                    aria-hidden
+                    className="absolute inset-x-0 bottom-[21%] translate-y-1 text-center text-[clamp(0.5rem,0.4rem+0.25vw,0.7rem)] font-semibold text-brand-navy opacity-0 transition duration-500 group-data-[lit=true]/tech:translate-y-0 group-data-[lit=true]/tech:opacity-100"
+                  >
+                    {logoName(src)}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   )

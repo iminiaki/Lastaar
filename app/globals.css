@@ -891,3 +891,51 @@ body:has(.hero-track) header:not([data-sticky]) .text-muted-foreground { color: 
 @keyframes hero-stroke { from { stroke-dashoffset: 1; } }
 @keyframes hero-tile { from { opacity: 0; transform: scale(2.6) rotate(50deg); } }
 @keyframes hero-float { to { transform: translateY(-14px) rotate(7deg); } }
+
+/* ── Selected projects ────────────────────────────────────────────────────────
+   Pinned by portfolio-preview-section.tsx: --travel is how far the row has to move. */
+.pin-track[data-pinned] { height: calc(100svh + var(--travel, 0px)); }
+.pin-track[data-pinned] .pin-screen {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100svh;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 7rem 2rem;
+}
+.pin-track[data-pinned] .pin-row { margin-top: clamp(1.25rem, 4svh, 3rem); overflow-x: hidden; scroll-snap-type: none; }
+.pin-track[data-pinned] .pin-slide { width: clamp(17rem, (100svh - 28rem) * 1.3333, 40rem); max-width: none; }
+
+/* ── Technologies: a honeycomb ────────────────────────────────────────────────
+   Every tile spans two half-columns and every second row starts half a tile in. */
+.honeycomb {
+  --n: 4;
+  display: grid;
+  grid-template-columns: repeat(calc(var(--n) * 2 + 1), 1fr);
+  max-width: 26rem;
+}
+.honeycomb > [data-tech] { grid-column: span 2; margin-block: 0 -13%; }
+@media (max-width: 47.99rem) { .honeycomb > [data-tech]:nth-of-type(8n + 6) { grid-column: 2 / span 2; } }
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .honeycomb { --n: 6; max-width: 42rem; }
+  .honeycomb > [data-tech]:nth-of-type(12n + 8) { grid-column: 2 / span 2; }
+}
+@media (min-width: 64rem) {
+  .honeycomb { --n: 8; max-width: 60rem; }
+  .honeycomb > [data-tech]:nth-of-type(16n + 10) { grid-column: 2 / span 2; }
+}
+
+/* ── Footer sign ──────────────────────────────────────────────────────────── */
+.footer-neon {
+  color: transparent;
+  background: linear-gradient(180deg, #ff3f92 0%, #c4149f 45%, #4a2cf0 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+.footer-glow { opacity: 0.6; }
+.dark .footer-glow { opacity: 0.95; }
+@media (prefers-reduced-motion: no-preference) {
+  .footer-glow { animation: footer-breathe 4.5s ease-in-out infinite alternate; }
+}
+@keyframes footer-breathe { from { filter: blur(0.09em) saturate(1.1); } to { filter: blur(0.19em) saturate(1.5); } }

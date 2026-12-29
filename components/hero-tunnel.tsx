@@ -45,12 +45,13 @@ float hexagon(vec2 p, float r, float round) {
 }
 
 vec3 ramp(float u) {
-  vec3 light = mix(uBg, vec3(0.992, 0.925, 0.988), smoothstep(0.22, 0.46, u));
-  light = mix(light, vec3(0.945, 0.700, 0.925), smoothstep(0.44, 0.60, u));
-  light = mix(light, vec3(0.790, 0.260, 0.750), smoothstep(0.58, 0.71, u));
-  light = mix(light, vec3(0.639, 0.000, 0.596), smoothstep(0.70, 0.80, u));
-  light = mix(light, vec3(0.330, 0.050, 0.520), smoothstep(0.80, 0.90, u));
-  light = mix(light, vec3(0.118, 0.106, 0.420), smoothstep(0.90, 1.00, u));
+  // Light mode is the dark one with its blacks turned white: white centre, then the same indigo, purple and magenta.
+  vec3 light = mix(uBg, vec3(0.945, 0.930, 1.000), smoothstep(0.26, 0.50, u));
+  light = mix(light, vec3(0.800, 0.760, 0.985), smoothstep(0.48, 0.60, u));
+  light = mix(light, vec3(0.250, 0.170, 0.700), smoothstep(0.60, 0.68, u));
+  light = mix(light, vec3(0.350, 0.040, 0.540), smoothstep(0.67, 0.74, u));
+  light = mix(light, vec3(0.660, 0.000, 0.610), smoothstep(0.73, 0.82, u));
+  light = mix(light, vec3(0.860, 0.200, 0.780), smoothstep(0.84, 0.98, u));
   vec3 dark = mix(uBg, vec3(0.062, 0.050, 0.125), smoothstep(0.22, 0.46, u));
   dark = mix(dark, vec3(0.118, 0.090, 0.360), smoothstep(0.44, 0.62, u));
   dark = mix(dark, vec3(0.330, 0.040, 0.480), smoothstep(0.60, 0.74, u));
@@ -84,7 +85,7 @@ void main() {
     float depth = r * 0.16;
     float inside = max(-d, 0.0);
     float shade = exp(-inside / depth) * 0.62 + exp(-inside / (depth * 0.22)) * 0.38;
-    vec3 tint = mix(vec3(0.46, 0.02, 0.56), vec3(0.0, 0.0, 0.015), uDark);
+    vec3 tint = mix(vec3(0.27, 0.14, 0.72), vec3(0.0, 0.0, 0.015), uDark);
     col = mix(col, tint, shade * near * mix(0.50, 0.80, uDark));
 
     // The face of the layer, lit from the upper left, with the neon rim of the logo on its cut edge.

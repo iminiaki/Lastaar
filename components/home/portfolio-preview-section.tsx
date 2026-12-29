@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { Children, useEffect, useLayoutEffect, useRef, type ReactNode } from "react"
 import gsap from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react"
 import { ArrowRight } from "lucide-react"
 import { RevealOnScroll } from "@/components/gsap/reveal"
@@ -11,6 +12,9 @@ import { SplitHeading } from "@/components/motion/split-heading"
 import { Button } from "@/components/ui/button"
 import { useGsapScope } from "@/hooks/use-gsap-scope"
 import { isRTL, type Locale } from "@/lib/i18n"
+
+/** Wide and tall enough to hold the whole section on one screen. */
+const PINNED = "(min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)"
 
 type Props = {
   locale: Locale
@@ -25,6 +29,7 @@ export function PortfolioPreviewSection({ locale, title, subtitle, viewAll, base
   const sectionRef = useRef<HTMLElement | null>(null)
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const rtl = isRTL(locale)
+  const trackRef = useRef<HTMLDivElement | null>(null)
   const slideCount = Children.count(children)
   const reduced = useReducedMotion()
   const rawProgress = useMotionValue(0)
@@ -62,6 +67,45 @@ export function PortfolioPreviewSection({ locale, title, subtitle, viewAll, base
     }
   }, [slideCount, reduced, rawProgress])
 
+  // On desktop the section stays put (sticky, .pin-track in globals.css) while the page scroll moves the row.
+  // The track is as much taller than the screen as the row is wider than it.
+  useLayoutEffect(() => {
+    const row = scrollRef.current
+    const track = trackRef.current
+    if (!row || !track) return
+    const mm = gsap.matchMedia()
+    mm.add(PINNED, () => {
+      track.dataset.pinned = ""
+      const max = () => row.scrollWidth - row.clientWidth
+      const size = () => track.style.setProperty("--travel", `${max()}px`)
+      size()
+      const trigger = ScrollTrigger.create({
+        trigger: track,
+        start: "top top",
+        end: "bottom bottom",
+        onRefreshInit: size,
+        onUpdate: (self) => (row.scrollLeft = self.progress * max() * (rtl ? -1 : 1)),
+        onRefresh: (self) => (row.scrollLeft = self.progress * max() * (rtl ? -1 : 1)),
+      })
+      // Tabbing to a card further along brings the page to where that card is in view.
+      const onFocus = (e: FocusEvent) => {
+        const slide = (e.target as HTMLElement).closest<HTMLElement>("[data-portfolio-slide]")
+        if (!slide || !(e.target as HTMLElement).matches(":focus-visible")) return
+        const first = row.querySelector<HTMLElement>("[data-portfolio-slide]")!
+        const along = Math.min(max(), Math.abs(slide.offsetLeft - first.offsetLeft))
+        window.scrollTo({ top: trigger.start + along, behavior: "instant" })
+      }
+      row.addEventListener("focusin", onFocus)
+      return () => {
+        row.removeEventListener("focusin", onFocus)
+        delete track.dataset.pinned
+        track.style.removeProperty("--travel")
+        row.scrollLeft = 0
+      }
+    })
+    return () => mm.revert()
+  }, [rtl, slideCount])
+
   // Mouse drag with a throw: let go and the row glides on, then settles on the nearest project.
   useLayoutEffect(() => {
     const row = scrollRef.current
@@ -75,6 +119,8 @@ export function PortfolioPreviewSection({ locale, title, subtitle, viewAll, base
     let speed = 0
     let glide: gsap.core.Tween | undefined
 
+    // While the section is pinned the page scroll is in charge, so a drag moves the page instead of the row.
+    const pinned = () => trackRef.current?.dataset.pinned !== undefined
     const free = (on: boolean) => {
       row.style.scrollSnapType = on ? "none" : ""
     }
@@ -86,7 +132,7 @@ export function PortfolioPreviewSection({ locale, title, subtitle, viewAll, base
       speed = 0
       startX = lastX = e.pageX
       lastT = e.timeStamp
-      startScroll = row.scrollLeft
+      startScroll = pinned() ? window.scrollY : row.scrollLeft
     }
     const onMove = (e: MouseEvent) => {
       if (!active) return
@@ -102,13 +148,15 @@ export function PortfolioPreviewSection({ locale, title, subtitle, viewAll, base
       speed = speed * 0.6 + ((e.pageX - lastX) / dt) * 0.4
       lastX = e.pageX
       lastT = e.timeStamp
-      row.scrollLeft = startScroll - walk
+      if (pinned()) window.scrollTo({ top: startScroll + walk * (rtl ? 1 : -1), behavior: "instant" })
+      else row.scrollLeft = startScroll - walk
     }
     const onUp = (e: MouseEvent) => {
       if (!active) return
       active = false
       row.classList.remove("cursor-grabbing")
       if (!moved) return
+      if (pinned()) return free(false)
       if (e.timeStamp - lastT > 80) speed = 0
       const wanted = row.scrollLeft - speed * 260
       const rowBox = row.getBoundingClientRect()
@@ -167,7 +215,9 @@ export function PortfolioPreviewSection({ locale, title, subtitle, viewAll, base
   )
 
   return (
-    <section ref={sectionRef} className="overflow-x-clip py-20 md:py-28">
+    <section ref={sectionRef} className="overflow-x-clip">
+      <div ref={trackRef} className="pin-track">
+      <div className="pin-screen py-20 md:py-28">
       <div className="container mx-auto px-4">
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <div>
@@ -190,10 +240,10 @@ export function PortfolioPreviewSection({ locale, title, subtitle, viewAll, base
       <div
         ref={scrollRef}
         dir={rtl ? "rtl" : "ltr"}
-        className="bleed-row mt-10 flex cursor-grab touch-pan-x touch-pan-y snap-x snap-mandatory select-none gap-4 overflow-x-auto overscroll-x-contain pb-2 [-ms-overflow-style:none] [scrollbar-width:none] md:mt-14 md:gap-6 [&::-webkit-scrollbar]:hidden"
+        className="bleed-row pin-row mt-10 flex cursor-grab touch-pan-x touch-pan-y snap-x snap-mandatory select-none gap-4 overflow-x-auto overscroll-x-contain pb-2 [-ms-overflow-style:none] [scrollbar-width:none] md:mt-14 md:gap-6 [&::-webkit-scrollbar]:hidden"
       >
         {Children.map(children, (child, index) => (
-          <div key={index} data-portfolio-slide className="w-[84%] max-w-[36rem] shrink-0 snap-start sm:w-[60%] lg:w-[42%]">
+          <div key={index} data-portfolio-slide className="pin-slide w-[84%] max-w-[36rem] shrink-0 snap-start sm:w-[60%] lg:w-[42%]">
             {child}
           </div>
         ))}
@@ -207,6 +257,8 @@ export function PortfolioPreviewSection({ locale, title, subtitle, viewAll, base
             style={{ scaleX: smoothProgress }}
           />
         </div>
+      </div>
+      </div>
       </div>
     </section>
   )
