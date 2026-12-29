@@ -48,6 +48,15 @@ export function ServicesFeatures({
         },
       )
     })
+    // The icon that faded out of the hero lands on its own card, and leaves again when you scroll back up.
+    gsap.utils.toArray<HTMLElement>("[data-service-land]").forEach((icon) => {
+      const card = icon.closest("li")
+      gsap
+        .timeline({ scrollTrigger: { trigger: card, start: "top 62%", toggleActions: "play none none reverse" } })
+        .fromTo(icon, { y: -190, scale: 0.35, rotate: -50 }, { y: 0, scale: 1, rotate: 0, duration: 1.15, ease: "back.out(1.5)" }, 0)
+        .fromTo(icon, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.out" }, 0)
+        .fromTo(card!.querySelector("[data-service-flash]"), { opacity: 0, scale: 0.3 }, { keyframes: { opacity: [0, 0.9, 0], scale: [0.3, 1, 1.5] }, duration: 1.2, ease: "power2.out" }, 0.25)
+    })
   })
 
   return (
@@ -87,6 +96,8 @@ export function ServicesFeatures({
                         data-service-icon
                         className={cn("pointer-events-none absolute end-5 top-6 w-32 sm:end-9 sm:top-9 sm:w-44", featured && "lg:w-52")}
                       >
+                        <span aria-hidden data-service-flash className="absolute -inset-1/4 rounded-full bg-[radial-gradient(closest-side,rgb(255_120_230/0.75),transparent)] opacity-0" />
+                        <div data-service-land className="relative">
                         <Image
                           src={SERVICE_ICONS[i % SERVICE_ICONS.length]}
                           alt=""
@@ -94,6 +105,7 @@ export function ServicesFeatures({
                           height={180}
                           className="h-auto w-full object-contain drop-shadow-[0_24px_40px_rgb(163_0_152/0.35)] transition-transform duration-700 ease-out group-hover:-rotate-6 group-hover:scale-110"
                         />
+                        </div>
                       </div>
                       <div className="mt-auto max-w-[26rem] pt-36 sm:pt-44 lg:pt-52">
                         <h3 className="text-balance text-2xl font-semibold leading-tight tracking-tight sm:text-3xl rtl:leading-snug">

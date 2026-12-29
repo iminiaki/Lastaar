@@ -16,7 +16,6 @@ import {
   Send,
   Smartphone,
 } from "lucide-react"
-import { FooterWordmark } from "@/components/footer-wordmark"
 import { SOCIAL_LINKS } from "@/lib/social-links"
 
 function WhatsAppIcon({ className }: { className?: string }) {
@@ -200,12 +199,10 @@ export function SiteFooter({
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-9 flex flex-col gap-3 border-t pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-9 flex flex-col gap-3 border-t py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>{rights}</p>
           <p className="sm:order-last">{"Lastaar © " + new Date().getFullYear()}</p>
         </div>
-
-        <FooterWordmark locale={locale} />
       </div>
     </footer>
   )

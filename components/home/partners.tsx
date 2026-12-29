@@ -5,6 +5,7 @@ import { useRef } from "react"
 import { SplitHeading } from "@/components/motion/split-heading"
 import { useGsapScope } from "@/hooks/use-gsap-scope"
 import type { Locale } from "@/lib/i18n"
+import { cn } from "@/lib/utils"
 
 const logos = [
   "/techs/Backbone.js.svg",
@@ -15,6 +16,7 @@ const logos = [
   "/techs/GraphQL.svg",
   "/techs/Laravel.svg",
   "/techs/Material UI.svg",
+  "/techs/WordPress.svg",
   "/techs/MongoDB.svg",
   "/techs/MySQL.svg",
   "/techs/Nest.js.svg",
@@ -39,6 +41,12 @@ const NAMES: Record<string, string> = { nginex: "Nginx", payload: "Payload", Pos
 const logoName = (src: string) => {
   const name = src.split("/").pop()!.replace(/(\.js)?\.svg$/, "")
   return NAMES[name] ?? name
+}
+
+/** On the dark tiles, black logos turn white and deep blue or purple ones are lifted so they stay visible. */
+const ON_DARK: Record<string, string> = {
+  ...Object.fromEntries(["Express", "Next", "Payload"].map((n) => [n, "dark:group-data-[lit=true]/tech:invert"])),
+  ...Object.fromEntries(["Backbone", "Gatsby", "MySQL", "PostgreSQL", "WordPress"].map((n) => [n, "dark:group-data-[lit=true]/tech:invert-0 dark:group-data-[lit=true]/tech:brightness-[1.9]"])),
 }
 
 /** The rounded hexagon of the Lastaar logo. */
@@ -158,7 +166,7 @@ export function Partners({ title }: { locale: Locale; title: string }) {
                     <path
                       d={HEX}
                       strokeWidth="1.5"
-                      className="fill-card stroke-foreground/12 transition-colors duration-500 group-data-[lit=true]/tech:fill-white group-data-[lit=true]/tech:stroke-brand-purple dark:fill-[#15131f] dark:stroke-white/12"
+                      className="fill-card stroke-foreground/12 transition-colors duration-500 group-data-[lit=true]/tech:fill-white group-data-[lit=true]/tech:stroke-brand-purple dark:fill-[#15131f] dark:stroke-white/12 dark:group-data-[lit=true]/tech:fill-[#241038] dark:group-data-[lit=true]/tech:stroke-brand-purple-light"
                     />
                   </svg>
                   <Image
@@ -168,11 +176,11 @@ export function Partners({ title }: { locale: Locale; title: string }) {
                     alt={logoName(src)}
                     loading="lazy"
                     decoding="async"
-                    className="relative h-[36%] w-auto max-w-[46%] object-contain opacity-80 grayscale transition duration-500 group-data-[lit=true]/tech:-translate-y-[22%] group-data-[lit=true]/tech:opacity-100 group-data-[lit=true]/tech:grayscale-0 dark:invert dark:group-data-[lit=true]/tech:invert-0"
+                    className={cn("relative h-[36%] w-auto max-w-[46%] object-contain opacity-80 grayscale transition duration-500 group-data-[lit=true]/tech:-translate-y-[22%] group-data-[lit=true]/tech:opacity-100 group-data-[lit=true]/tech:grayscale-0 dark:invert", ON_DARK[logoName(src)] ?? "dark:group-data-[lit=true]/tech:invert-0")}
                   />
                   <span
                     aria-hidden
-                    className="absolute inset-x-0 bottom-[21%] translate-y-1 text-center text-[clamp(0.5rem,0.4rem+0.25vw,0.7rem)] font-semibold text-brand-navy opacity-0 transition duration-500 group-data-[lit=true]/tech:translate-y-0 group-data-[lit=true]/tech:opacity-100"
+                    className="absolute inset-x-0 bottom-[21%] translate-y-1 text-center text-[clamp(0.5rem,0.4rem+0.25vw,0.7rem)] font-semibold text-brand-navy opacity-0 dark:text-white transition duration-500 group-data-[lit=true]/tech:translate-y-0 group-data-[lit=true]/tech:opacity-100"
                   >
                     {logoName(src)}
                   </span>

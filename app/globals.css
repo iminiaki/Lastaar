@@ -910,32 +910,20 @@ body:has(.hero-track) header:not([data-sticky]) .text-muted-foreground { color: 
 /* ── Technologies: a honeycomb ────────────────────────────────────────────────
    Every tile spans two half-columns and every second row starts half a tile in. */
 .honeycomb {
-  --n: 4;
   display: grid;
-  grid-template-columns: repeat(calc(var(--n) * 2 + 1), 1fr);
-  max-width: 26rem;
+  grid-template-columns: repeat(10, 1fr);
+  max-width: 28rem;
 }
-.honeycomb > [data-tech] { grid-column: span 2; margin-block: 0 -13%; }
-@media (max-width: 47.99rem) { .honeycomb > [data-tech]:nth-of-type(8n + 6) { grid-column: 2 / span 2; } }
-@media (min-width: 48rem) and (max-width: 63.99rem) {
-  .honeycomb { --n: 6; max-width: 42rem; }
-  .honeycomb > [data-tech]:nth-of-type(12n + 8) { grid-column: 2 / span 2; }
+.honeycomb > [data-tech] { grid-column: span 2; margin-bottom: -13%; }
+/* Phones: rows of 4, 5, 4, 5, 4 and 3. The light is the first <li>, so tile k is nth-of-type(k + 1). */
+@media (max-width: 47.99rem) {
+  .honeycomb > [data-tech]:nth-of-type(9n + 2) { grid-column: 2 / span 2; }
+  .honeycomb > [data-tech]:nth-of-type(9n + 6) { grid-column: 1 / span 2; }
+  .honeycomb > [data-tech]:nth-of-type(24) { grid-column: 3 / span 2; }
 }
-@media (min-width: 64rem) {
-  .honeycomb { --n: 8; max-width: 60rem; }
-  .honeycomb > [data-tech]:nth-of-type(16n + 10) { grid-column: 2 / span 2; }
+/* Wider: 8, 9 and 8. */
+@media (min-width: 48rem) {
+  .honeycomb { grid-template-columns: repeat(18, 1fr); max-width: 64rem; }
+  .honeycomb > [data-tech]:nth-of-type(17n + 2) { grid-column: 2 / span 2; }
+  .honeycomb > [data-tech]:nth-of-type(17n + 10) { grid-column: 1 / span 2; }
 }
-
-/* ── Footer sign ──────────────────────────────────────────────────────────── */
-.footer-neon {
-  color: transparent;
-  background: linear-gradient(180deg, #ff3f92 0%, #c4149f 45%, #4a2cf0 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-}
-.footer-glow { opacity: 0.6; }
-.dark .footer-glow { opacity: 0.95; }
-@media (prefers-reduced-motion: no-preference) {
-  .footer-glow { animation: footer-breathe 4.5s ease-in-out infinite alternate; }
-}
-@keyframes footer-breathe { from { filter: blur(0.09em) saturate(1.1); } to { filter: blur(0.19em) saturate(1.5); } }

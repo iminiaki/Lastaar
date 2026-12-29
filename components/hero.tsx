@@ -80,7 +80,7 @@ export function Hero({
     gsap.to(travel, { drift: "+=100", duration: 700, ease: "none", repeat: -1 })
     gsap.fromTo("[data-hero-scroll]", { yPercent: -100 }, { yPercent: 200, duration: 1.8, ease: "power2.inOut", repeat: -1 })
 
-    // Scrolling flies through the tunnel: the nearest things pass first, and only the open centre is left.
+    // Scrolling flies through the tunnel: the nearest layers pass first, and only the open centre is left.
     const out = gsap.timeline({
       defaults: { ease: "none", duration: 1 },
       scrollTrigger: { trigger: root, start: "top top", end: isDesktop ? "bottom bottom" : "bottom top", scrub: 0.6 },
@@ -90,12 +90,14 @@ export function Hero({
       .to(turn, { out: 0.7 }, 0)
       .to(travel, { out: 1.5 }, 0)
       .to("[data-hero-more]", { opacity: 0, duration: 0.15 }, 0)
-    gsap.utils.toArray<HTMLElement>("[data-hero-tile]").forEach((el) => {
+    gsap.utils.toArray<HTMLElement>("[data-hero-tile]").forEach((el, i) => {
       const depth = Number(el.dataset.heroTile)
-      const box = el.getBoundingClientRect()
-      const from = box.left + box.width / 2 - window.innerWidth / 2
-      const up = box.top + box.height / 2 - window.innerHeight / 2
-      out.to(el.querySelector("[data-fly]"), { x: from * depth * 0.9, y: up * depth * 0.9, scale: 1 + depth, rotate: depth * 14, duration: 0.8, ease: "power1.in" }, 0)
+      // The icons sink and fade one after another, on their way to their cards in the services section.
+      out.to(
+        el.querySelector("[data-fly]"),
+        { y: window.innerHeight * 0.28, scale: 0.45, rotate: depth * 24, opacity: 0, duration: 0.42, ease: "power1.in" },
+        i * 0.05,
+      )
     })
     if (isDesktop) out.to("[data-hero-copy]", { scale: 1.5, ease: "power2.in", duration: 0.75 }, 0)
       .to("[data-hero-copy]", { opacity: 0, duration: 0.25 }, 0.32)
