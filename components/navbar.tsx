@@ -11,7 +11,7 @@ import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { useEffect, useRef, useState } from "react"
-import { motion, useReducedMotion, useScroll, useSpring } from "motion/react"
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react"
 import { Magnetic } from "@/components/motion/magnetic"
 import { localePrefix } from "@/lib/locale-path"
 import { MegaMenuPanel, MEGA_MENU_COPY } from "@/components/mega-menu"
@@ -40,6 +40,8 @@ export function Navbar({
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 30, mass: 0.4 })
+  // The bar slides in from the reading side, so its bright tip is always how far you are.
+  const progressX = useTransform(progress, (v) => `${(v - 1) * (rtl ? -100 : 100)}%`)
   const servicesTriggerRef = useRef<HTMLAnchorElement | null>(null)
   // Set when Escape returns focus to the trigger, so that focus does not reopen the menu.
   const skipFocusOpenRef = useRef(false)
@@ -95,8 +97,10 @@ export function Navbar({
   useEffect(() => {
     const updateMenuTop = () => {
       if (!headerRef.current) return
-      const rect = headerRef.current.getBoundingClientRect()
-      setServicesMenuTop(rect.bottom + 8)
+      const header = headerRef.current
+      // Scrolled, read the layout position: the header's box is still on its way down while it drops in.
+      const bottom = isSticky ? header.offsetTop + header.offsetHeight : header.getBoundingClientRect().bottom
+      setServicesMenuTop(bottom + 10)
     }
 
     updateMenuTop()
@@ -149,7 +153,11 @@ export function Navbar({
         <motion.span
           aria-hidden
           layoutId="nav-active"
-          className="absolute inset-x-0 -bottom-0.5 mx-auto h-[3px] w-5 rounded-full bg-brand-purple shadow-[0_0_14px_2px_rgb(163_0_152/0.55)] dark:bg-brand-purple-light"
+          className={
+            isSticky
+              ? "absolute inset-0 -z-10 rounded-full bg-brand-purple/10 ring-1 ring-inset ring-brand-purple/20 dark:bg-brand-purple-light/20 dark:ring-brand-purple-light/30"
+              : "absolute inset-x-0 -bottom-0.5 mx-auto h-[3px] w-5 rounded-full bg-brand-purple shadow-[0_0_14px_2px_rgb(163_0_152/0.55)] dark:bg-brand-purple-light"
+          }
           transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 30 }}
         />
       ) : null}
@@ -162,15 +170,29 @@ export function Navbar({
       ref={headerRef}
       className={cn(
         // Matches the content width of the page's `container px-4` sections (xl: 80rem, 2xl: 96rem, minus padding).
-        "z-30 max-w-[78rem] 2xl:max-w-[94rem] w-[calc(100%-2rem)] mx-auto",
-        !isSticky && "absolute inset-x-0 top-0",
-        isSticky && "fixed top-2 inset-x-0 border backdrop-blur supports-[backdrop-filter]:bg-background/80 backdrop-blur-xl backdrop-saturate-150 shadow-lg shadow-brand-navy/5 rounded-2xl",
+        "z-30 w-[calc(100%-2rem)] mx-auto",
+        !isSticky && "absolute inset-x-0 top-0 max-w-[78rem] 2xl:max-w-[94rem]",
+        // Scrolled, it becomes a smaller floating capsule of glass.
+        isSticky && "fixed inset-x-0 top-3 max-w-[62rem]",
       )}
       dir="ltr"
       data-sticky={isSticky ? "true" : undefined}
     >
-      <div className="container mx-auto flex items-center justify-between gap-4 px-4 py-3 ">
-        <div className="flex items-center gap-3 w-12 md:w-16">
+      {isSticky ? (
+        <>
+          {/* How far down the page you are. The bar lies half under the header: the glass in front of it
+              blurs that half into a glow, and the other half stays sharp below the edge. */}
+          <div aria-hidden className="nav-progress pointer-events-none absolute inset-x-5 -bottom-12 -z-20 flex h-24 items-center">
+            <motion.div className="relative h-0 w-full" style={{ x: progressX }}>
+              <span className="nav-progress-light absolute inset-x-0 bottom-0 h-6" />
+              <span className="nav-progress-bar absolute inset-x-0 -bottom-[3px] h-[7px] rounded-full" />
+            </motion.div>
+          </div>
+          <div aria-hidden className="nav-glass absolute inset-0 -z-10 rounded-full" />
+        </>
+      ) : null}
+      <div className={cn("mx-auto flex items-center justify-between gap-4", isSticky ? "py-1.5 pe-2.5 ps-4" : "container px-4 py-3")}>
+        <div className={cn("flex items-center gap-3", isSticky ? "w-10 md:w-11" : "w-12 md:w-16")}>
           <Link href={home} className="font-semibold">
             <Image src="/lastaar-logo.png" alt="Lastaar" width={64} height={64} />
           </Link>
@@ -405,15 +427,6 @@ export function Navbar({
           </Magnetic>
         </div>
       </div>
-      {/* How far down the page you are, drawn along the bottom edge of the floating bar. */}
-      {isSticky ? (
-        <div aria-hidden className="pointer-events-none absolute inset-x-5 bottom-0 h-px overflow-hidden">
-          <motion.div
-            className={cn("h-full bg-gradient-to-r from-brand-navy via-brand-purple to-brand-purple-light", rtl ? "origin-right" : "origin-left")}
-            style={{ scaleX: progress }}
-          />
-        </div>
-      ) : null}
     </header>
     </>
   )
