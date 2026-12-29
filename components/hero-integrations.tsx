@@ -2,7 +2,9 @@
 
 import Image from "next/image"
 import { useId, type ComponentType } from "react"
-import { motion, useReducedMotion } from "motion/react"
+import { motion } from "motion/react"
+import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe"
+import { Tilt } from "@/components/motion/tilt"
 
 interface IntegrationItem {
   id: string
@@ -159,11 +161,11 @@ const integrations: IntegrationItem[] = [
 ]
 
 function AnimatedPath({ d, id, delay }: { d: string; id: string; delay: number }) {
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useReducedMotionSafe()
 
   return (
     <>
-      <path d={d} stroke="currentColor" strokeWidth="1" fill="none" className="text-foreground/25" />
+      <path d={d} stroke="currentColor" strokeWidth="1" fill="none" className="text-foreground/20" />
       {reduceMotion ? null : (
         <motion.path
           d={d}
@@ -194,7 +196,7 @@ function AnimatedPath({ d, id, delay }: { d: string; id: string; delay: number }
 
 function IntegrationDiagram() {
   const containerId = useSvgId("integrations")
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useReducedMotionSafe()
 
   return (
     <div className="relative h-full w-full">
@@ -215,46 +217,73 @@ function IntegrationDiagram() {
         ))}
       </svg>
 
-      <div className="absolute top-1/2 left-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-lg border border-border bg-background p-0.5 shadow-md sm:rounded-2xl sm:p-2 sm:shadow-xl">
-        <div className="rounded-lg border p-1 sm:rounded-xl sm:p-2.5">
+      {/* Slow rings around the logo */}
+      {reduceMotion
+        ? null
+        : [38, 62].map((size, i) => (
+            <motion.div
+              key={size}
+              aria-hidden
+              className="absolute top-1/2 left-1/2 aspect-square rounded-full border border-dashed border-brand-purple/25 dark:border-brand-purple-light/25"
+              style={{ width: `${size}%`, x: "-50%", y: "-50%" }}
+              animate={{ rotate: i ? -360 : 360 }}
+              transition={{ duration: 50 + i * 30, repeat: Infinity, ease: "linear" }}
+            />
+          ))}
+
+      <div className="absolute top-1/2 left-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-2xl border border-white/60 bg-background p-1.5 shadow-[0_18px_50px_-8px_rgb(163_0_152/0.45)] sm:rounded-3xl sm:p-2.5 dark:border-white/15">
+        <div className="rounded-xl border p-2 sm:rounded-2xl sm:p-3.5">
           {/* A ready-made 96px file served as is: the image optimizer's AVIF encode of the full
               512px logo at w=96 hangs on the server, which left the stage empty on 2x screens. */}
           <Image
             src="/lastaar-logo-96.png"
             alt="Lastaar"
-            width={36}
-            height={36}
+            width={48}
+            height={48}
             unoptimized
-            className="size-5 object-contain sm:size-9"
+            className="size-7 object-contain sm:size-12"
           />
         </div>
-        {reduceMotion ? null : (
-          <motion.div
-            className="absolute inset-0 rounded-lg border-2 border-primary/20 sm:rounded-2xl"
-            animate={{ scale: [1, 1.15, 1], opacity: [0.35, 0, 0.35] }}
-            transition={{ duration: 3, repeat: Infinity }}
-          />
-        )}
+        {reduceMotion
+          ? null
+          : [0, 1].map((i) => (
+              <motion.div
+                key={i}
+                aria-hidden
+                className="absolute inset-0 rounded-2xl border-2 border-brand-purple/40 sm:rounded-3xl dark:border-brand-purple-light/40"
+                animate={{ scale: [1, 1.7], opacity: [0.6, 0] }}
+                transition={{ duration: 3, repeat: Infinity, delay: i * 1.5, ease: "easeOut" }}
+              />
+            ))}
       </div>
 
-      {integrations.map((integration) => {
+      {integrations.map((integration, i) => {
         const Icon = integration.icon
         return (
           <motion.div
             key={integration.id}
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: integration.delay }}
+            initial={reduceMotion ? false : { opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: "spring", stiffness: 240, damping: 16, delay: 0.5 + integration.delay }}
             style={{
               left: `${(integration.x / 564) * 100}%`,
               top: `${(integration.y / 410) * 100}%`,
               x: "-50%",
               y: "-50%",
             }}
-            className="absolute z-10 flex size-8 items-center justify-center rounded-lg border border-border bg-background text-foreground shadow-sm sm:size-12 sm:rounded-xl"
+            className="absolute z-10"
           >
-            <Icon className="size-4 sm:size-6" />
+            <motion.div
+              className="flex size-10 items-center justify-center rounded-xl border bg-background text-foreground shadow-lg shadow-brand-navy/10 transition-colors duration-300 hover:border-brand-purple hover:bg-brand-purple hover:text-white sm:size-14 sm:rounded-2xl"
+              animate={reduceMotion ? undefined : { y: [0, i % 2 ? 7 : -7, 0] }}
+              whileHover={reduceMotion ? undefined : { scale: 1.15 }}
+              transition={{
+                y: { duration: 4 + (i % 3), repeat: Infinity, ease: "easeInOut", delay: i * 0.3 },
+                scale: { type: "spring", stiffness: 300, damping: 14 },
+              }}
+            >
+              <Icon className="size-5 sm:size-7" />
+            </motion.div>
           </motion.div>
         )
       })}
@@ -264,22 +293,24 @@ function IntegrationDiagram() {
 
 export function HeroIntegrations() {
   return (
-    <div
-      data-hero-visual
-      className="relative mx-auto flex aspect-[564/410] w-full max-w-xl items-center justify-center overflow-hidden rounded-2xl border border-border/60 bg-muted/70 p-6 sm:p-8 dark:bg-muted/40"
-    >
-      <div
-        aria-hidden
-        className="absolute inset-0 opacity-25"
-        style={{
-          backgroundImage: "radial-gradient(circle, var(--foreground) 1px, transparent 1px)",
-          backgroundSize: "28px 28px",
-        }}
-      />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/70 via-transparent to-background/70" />
-      <div className="relative z-10 h-full w-full">
-        <IntegrationDiagram />
-      </div>
+    <div data-hero-visual className="mx-auto w-full max-w-xl lg:max-w-none">
+      <Tilt
+        max={9}
+        className="flex aspect-[564/430] w-full items-center justify-center rounded-[2rem] border border-white/70 bg-white/55 p-5 shadow-[0_40px_90px_-30px_rgb(30_27_107/0.35)] backdrop-blur-xl sm:rounded-[2.5rem] sm:p-8 dark:border-white/12 dark:bg-white/[0.045] dark:shadow-[0_40px_100px_-30px_rgb(163_0_152/0.45)]"
+      >
+        <div
+          aria-hidden
+          className="absolute inset-0 rounded-[inherit] opacity-20 [mask-image:radial-gradient(circle,#000,transparent_72%)]"
+          style={{
+            backgroundImage: "radial-gradient(circle, var(--foreground) 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
+          }}
+        />
+        <div aria-hidden className="absolute inset-0 rounded-[inherit] bg-[radial-gradient(circle_at_50%_50%,rgb(195_89_188/0.28),transparent_48%)]" />
+        <div className="relative z-10 h-full w-full">
+          <IntegrationDiagram />
+        </div>
+      </Tilt>
     </div>
   )
 }

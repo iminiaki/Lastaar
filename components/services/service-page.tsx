@@ -72,7 +72,7 @@ export async function ServicePageView({
           />
           <div className="max-w-2xl p-6 md:p-10 lg:max-w-xl lg:py-16">
             <p className="mb-3 text-sm font-medium text-fuchsia-300">{localize(service.eyebrow, locale)}</p>
-            <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-5xl">{localize(service.h1, locale)}</h1>
+            <h1 className="text-balance text-4xl font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-6xl rtl:leading-snug rtl:tracking-normal sm:rtl:text-5xl">{localize(service.h1, locale)}</h1>
             <p className="mt-5 text-base leading-8 text-white/80">{localize(service.intro, locale)}</p>
             <p className="mt-4 text-sm font-semibold">{getStartingPrice(service, locale)}</p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -95,7 +95,7 @@ export async function ServicePageView({
           <div className="relative grid gap-8 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-8">
               <p className="mb-3 text-sm font-medium text-fuchsia-700 dark:text-fuchsia-300">{localize(service.eyebrow, locale)}</p>
-              <h1 className="max-w-3xl text-balance text-3xl font-bold tracking-tight sm:text-5xl">
+              <h1 className="max-w-3xl text-balance text-4xl font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-6xl rtl:leading-snug rtl:tracking-normal sm:rtl:text-5xl">
                 {localize(service.h1, locale)}
               </h1>
               <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground">{localize(service.intro, locale)}</p>

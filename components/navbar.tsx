@@ -11,6 +11,8 @@ import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { useEffect, useRef, useState } from "react"
+import { motion, useReducedMotion, useScroll, useSpring } from "motion/react"
+import { Magnetic } from "@/components/motion/magnetic"
 import { localePrefix } from "@/lib/locale-path"
 import { MegaMenuPanel, MEGA_MENU_COPY } from "@/components/mega-menu"
 import type { MegaMenuService } from "@/lib/services"
@@ -31,13 +33,13 @@ export function Navbar({
   const [isSticky, setIsSticky] = useState(false)
   const [isServicesOpen, setIsServicesOpen] = useState(false)
   const [servicesMenuTop, setServicesMenuTop] = useState(72)
-  const navRef = useRef<HTMLDivElement | null>(null)
   const headerRef = useRef<HTMLElement | null>(null)
   const servicesWrapRef = useRef<HTMLDivElement | null>(null)
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const [indicator, setIndicator] = useState<{ left: number; top: number; visible: boolean }>(
-    { left: 0, top: 0, visible: false }
-  )
+  const [hovered, setHovered] = useState<string | null>(null)
+  const reduced = useReducedMotion()
+  const { scrollYProgress } = useScroll()
+  const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 30, mass: 0.4 })
   const servicesTriggerRef = useRef<HTMLAnchorElement | null>(null)
   // Set when Escape returns focus to the trigger, so that focus does not reopen the menu.
   const skipFocusOpenRef = useRef(false)
@@ -118,41 +120,42 @@ export function Navbar({
   const isActiveExact = (href: string) => pathname === href
   const isActiveStartsWith = (href: string) => pathname === href || pathname.startsWith(href + "/")
 
-  useEffect(() => {
-    const updateIndicator = () => {
-      const headerElement = headerRef.current
-      const navElement = navRef.current
-      if (!headerElement || !navElement) {
-        setIndicator((prev) => ({ ...prev, visible: false }))
-        return
-      }
+  const isOn = (href: string) => (href === home ? isActiveExact(home) : isActiveStartsWith(href))
+  const activeHref = [home, "/services", "/portfolio", "/blog", "/about", "/contact"]
+    .map((h) => (h === home ? h : `${base}${h}`))
+    .find(isOn)
 
-      const activeLink: HTMLElement | null = navElement.querySelector(
-        '[aria-current="page"]'
-      )
-      if (!activeLink) {
-        setIndicator((prev) => ({ ...prev, visible: false }))
-        return
-      }
+  /** A desktop link: the soft pill follows the pointer, the brand glow marks the page you are on. */
+  const deskLink = (href: string) => ({
+    href,
+    onMouseEnter: () => setHovered(href),
+    className: cn(
+      "relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm transition-colors hover:text-foreground lg:px-4",
+      isOn(href) ? "font-medium text-foreground" : "text-muted-foreground",
+    ),
+    "aria-current": isOn(href) ? ("page" as const) : undefined,
+  })
+  const marks = (href: string) => (
+    <>
+      {hovered === href ? (
+        <motion.span
+          aria-hidden
+          layoutId="nav-hover"
+          className="absolute inset-0 -z-10 rounded-full bg-foreground/[0.07]"
+          transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
+        />
+      ) : null}
+      {activeHref === href ? (
+        <motion.span
+          aria-hidden
+          layoutId="nav-active"
+          className="absolute inset-x-0 -bottom-0.5 mx-auto h-[3px] w-5 rounded-full bg-brand-purple shadow-[0_0_14px_2px_rgb(163_0_152/0.55)] dark:bg-brand-purple-light"
+          transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 30 }}
+        />
+      ) : null}
+    </>
+  )
 
-      const linkRect = activeLink.getBoundingClientRect()
-      const headerRect = headerElement.getBoundingClientRect()
-
-      const left = linkRect.left + linkRect.width / 2
-      // Place near the bottom of the header so it feels "under" the nav item
-      const top = headerRect.top + headerRect.height - 8 // 8px padding from bottom
-
-      setIndicator({ left, top, visible: true })
-    }
-
-    updateIndicator()
-    window.addEventListener("resize", updateIndicator, { passive: true })
-    window.addEventListener("scroll", updateIndicator, { passive: true })
-    return () => {
-      window.removeEventListener("resize", updateIndicator)
-      window.removeEventListener("scroll", updateIndicator)
-    }
-  }, [pathname])
   return (
     <>
     <header
@@ -161,7 +164,7 @@ export function Navbar({
         // Matches the content width of the page's `container px-4` sections (xl: 80rem, 2xl: 96rem, minus padding).
         "z-30 max-w-[78rem] 2xl:max-w-[94rem] w-[calc(100%-2rem)] mx-auto",
         !isSticky && "absolute inset-x-0 top-0",
-        isSticky && "fixed top-2 inset-x-0 border backdrop-blur supports-[backdrop-filter]:bg-background/60 shadow-sm rounded-2xl",
+        isSticky && "fixed top-2 inset-x-0 border backdrop-blur supports-[backdrop-filter]:bg-background/80 backdrop-blur-xl backdrop-saturate-150 shadow-lg shadow-brand-navy/5 rounded-2xl",
       )}
       dir="ltr"
       data-sticky={isSticky ? "true" : undefined}
@@ -172,15 +175,13 @@ export function Navbar({
             <Image src="/lastaar-logo.png" alt="Lastaar" width={64} height={64} />
           </Link>
         </div>
-        <nav ref={navRef} className="hidden items-center gap-6 md:flex" dir={rtl ? "rtl" : "ltr"}>
-          <Link
-            href={`${base}`}
-            className={cn(
-              "text-sm hover:text-foreground",
-              isActiveExact(home) ? "text-foreground" : "text-muted-foreground"
-            )}
-            aria-current={isActiveExact(home) ? "page" : undefined}
-          >
+        <nav
+          className="isolate hidden items-center md:flex"
+          dir={rtl ? "rtl" : "ltr"}
+          onMouseLeave={() => setHovered(null)}
+        >
+          <Link {...deskLink(home)}>
+            {marks(home)}
             {nav.home}
           </Link>
           <div
@@ -190,12 +191,7 @@ export function Navbar({
             onPointerLeave={closeServicesMenuSoon}
           >
             <Link
-              href={`${base}/services`}
-              className={cn(
-                "inline-flex items-center gap-1.5 text-sm hover:text-foreground",
-                isActiveStartsWith(`${base}/services`) ? "text-foreground" : "text-muted-foreground"
-              )}
-              aria-current={isActiveStartsWith(`${base}/services`) ? "page" : undefined}
+              {...deskLink(`${base}/services`)}
               aria-haspopup="true"
               aria-expanded={isServicesOpen}
               aria-controls="services-mega-menu"
@@ -208,6 +204,7 @@ export function Navbar({
                 openServicesMenu()
               }}
             >
+              {marks(`${base}/services`)}
               {nav.services}
               <ChevronDown
                 className={cn("h-3.5 w-3.5 transition-transform duration-200", isServicesOpen && "rotate-180")}
@@ -231,50 +228,24 @@ export function Navbar({
                 rtl={rtl}
                 base={base}
                 services={megaMenu}
+                open={isServicesOpen}
                 onNavigate={() => setIsServicesOpen(false)}
               />
             </div>
           </div>
-          <Link
-            href={`${base}/portfolio`}
-            className={cn(
-              "text-sm hover:text-foreground",
-              isActiveStartsWith(`${base}/portfolio`) ? "text-foreground" : "text-muted-foreground"
-            )}
-            aria-current={isActiveStartsWith(`${base}/portfolio`) ? "page" : undefined}
-          >
-            {nav.portfolio}
-          </Link>
-          <Link
-            href={`${base}/blog`}
-            className={cn(
-              "text-sm hover:text-foreground",
-              isActiveStartsWith(`${base}/blog`) ? "text-foreground" : "text-muted-foreground"
-            )}
-            aria-current={isActiveStartsWith(`${base}/blog`) ? "page" : undefined}
-          >
-            {nav.blog}
-          </Link>
-          <Link
-            href={`${base}/about`}
-            className={cn(
-              "text-sm hover:text-foreground",
-              isActiveStartsWith(`${base}/about`) ? "text-foreground" : "text-muted-foreground"
-            )}
-            aria-current={isActiveStartsWith(`${base}/about`) ? "page" : undefined}
-          >
-            {nav.about}
-          </Link>
-          <Link
-            href={`${base}/contact`}
-            className={cn(
-              "text-sm hover:text-foreground",
-              isActiveStartsWith(`${base}/contact`) ? "text-foreground" : "text-muted-foreground"
-            )}
-            aria-current={isActiveStartsWith(`${base}/contact`) ? "page" : undefined}
-          >
-            {nav.contact}
-          </Link>
+          {(
+            [
+              [`${base}/portfolio`, nav.portfolio],
+              [`${base}/blog`, nav.blog],
+              [`${base}/about`, nav.about],
+              [`${base}/contact`, nav.contact],
+            ] as const
+          ).map(([href, label]) => (
+            <Link key={href} {...deskLink(href)}>
+              {marks(href)}
+              {label}
+            </Link>
+          ))}
         </nav>
         <div className="flex items-center gap-2">
           <Sheet>
@@ -427,22 +398,23 @@ export function Navbar({
           </Sheet>
           <LanguageSwitcher locale={locale} />
           <ModeToggle />
-          <Link href={`${base}/contact`} className="hidden md:inline-flex ">
-            <Button>{nav.contact}</Button>
-          </Link>
+          <Magnetic className="hidden md:inline-block">
+            <Button asChild>
+              <Link href={`${base}/contact`}>{nav.contact}</Link>
+            </Button>
+          </Magnetic>
         </div>
       </div>
+      {/* How far down the page you are, drawn along the bottom edge of the floating bar. */}
+      {isSticky ? (
+        <div aria-hidden className="pointer-events-none absolute inset-x-5 bottom-0 h-px overflow-hidden">
+          <motion.div
+            className={cn("h-full bg-gradient-to-r from-brand-navy via-brand-purple to-brand-purple-light", rtl ? "origin-right" : "origin-left")}
+            style={{ scaleX: progress }}
+          />
+        </div>
+      ) : null}
     </header>
-    {/* Active item indicator behind the blurred header (desktop only) */}
-    {indicator.visible && isSticky ? (
-      <div
-        aria-hidden
-        className="hidden md:block fixed pointer-events-none z-10"
-        style={{ left: indicator.left, top: indicator.top }}
-      >
-        <span className="block h-2 w-6 -translate-x-1/2 translate-y-0.5 rounded-sm bg-primary" />
-      </div>
-    ) : null}
     </>
   )
 }

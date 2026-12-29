@@ -792,3 +792,73 @@ html[dir="rtl"] .post-prose :where(p, li, td, dd, blockquote) {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z'/%3E%3C/svg%3E") 0 0 / 1rem 1rem space no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z'/%3E%3C/svg%3E") 0 0 / 1rem 1rem space no-repeat;
 }
+
+
+/* Word mask for SplitHeading: room above and below for Persian and Arabic marks, taken back with a margin. */
+.word-mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding-block: 0.22em;
+  margin-block: -0.22em;
+  padding-inline: 0.06em;
+  margin-inline: -0.06em;
+}
+
+/* A full-bleed row whose first item lines up with the page's `container px-4`. */
+.bleed-row {
+  --edge: 1rem;
+  padding-inline: var(--edge);
+  scroll-padding-inline: var(--edge);
+}
+@media (min-width: 40rem) { .bleed-row { --edge: calc((100vw - 40rem) / 2 + 1rem); } }
+@media (min-width: 48rem) { .bleed-row { --edge: calc((100vw - 48rem) / 2 + 1rem); } }
+@media (min-width: 64rem) { .bleed-row { --edge: calc((100vw - 64rem) / 2 + 1rem); } }
+@media (min-width: 80rem) { .bleed-row { --edge: calc((100vw - 80rem) / 2 + 1rem); } }
+@media (min-width: 96rem) { .bleed-row { --edge: calc((100vw - 96rem) / 2 + 1rem); } }
+
+/* The two filled brand surfaces, the same in light and dark. */
+.brand-panel {
+  color: #fff;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgb(195 89 188 / 0.55), transparent 55%),
+    linear-gradient(135deg, var(--brand-navy) 0%, #4a1080 52%, var(--brand-purple) 100%);
+}
+.brand-panel-navy {
+  color: #fff;
+  background:
+    radial-gradient(90% 110% at 0% 100%, rgb(163 0 152 / 0.6), transparent 60%),
+    linear-gradient(160deg, #2a268a 0%, #14124a 100%);
+}
+
+/* The header slides down when it turns into the floating bar. */
+@media (prefers-reduced-motion: no-preference) {
+  header[data-sticky] {
+    animation: nav-drop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes nav-drop {
+  from { transform: translateY(-120%); }
+}
+
+/* One size for every homepage section heading. */
+.section-title {
+  text-wrap: balance;
+  font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+html[dir="rtl"] .section-title {
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+/* Text links whose underline draws itself in on hover. */
+.link-draw {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s;
+}
+html[dir="rtl"] .link-draw { background-position: 100% 100%; }
+.link-draw:hover { background-size: 100% 1px; }

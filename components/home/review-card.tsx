@@ -57,9 +57,9 @@ export function ReviewCard({
       <DialogTrigger asChild>
         <button
           type="button"
-          className="group relative flex h-full min-h-[260px] w-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-background/70 p-5 text-start shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+          className="group relative flex h-full min-h-[300px] w-full cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border bg-card p-6 text-start transition duration-500 ease-out hover:border-brand-purple/40 hover:shadow-[0_24px_50px_-25px_rgb(163_0_152/0.5)] sm:p-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
         >
-          <div aria-hidden className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-primary/10 blur-2xl transition group-hover:bg-primary/20" />
+          <div aria-hidden className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-primary/10 blur-2xl transition-transform duration-700 group-hover:scale-[2.4]" />
           <div className="relative flex items-start gap-3">
             <PersonAvatar className="h-11 w-11" />
             <div className="min-w-0">
@@ -72,8 +72,8 @@ export function ReviewCard({
             <StarRating className="text-yellow-500" />
             <span className="text-xs text-muted-foreground">{time}</span>
           </div>
-          <p className="mt-4 line-clamp-4 text-sm leading-7 text-muted-foreground">{text}</p>
-          <span className="mt-auto pt-4 text-sm font-medium text-primary">{readFull}</span>
+          <p className="mt-4 line-clamp-5 text-base leading-relaxed text-foreground/80 rtl:leading-loose">{text}</p>
+          <span className="mt-auto pt-4 text-sm font-medium text-brand-accent">{readFull}</span>
         </button>
       </DialogTrigger>
       <DialogContent

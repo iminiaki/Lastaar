@@ -97,7 +97,7 @@ export default async function PricingPage({ params }: Params) {
       <section className="relative overflow-hidden rounded-3xl border bg-card/60 p-6 shadow-sm md:p-10">
         <div aria-hidden className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/20 blur-3xl" />
         <div className="relative max-w-3xl">
-          <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-5xl">{localize(copy.h1, locale)}</h1>
+          <h1 className="text-balance text-4xl font-extrabold leading-[1.05] tracking-[-0.035em] sm:text-6xl rtl:leading-snug rtl:tracking-normal sm:rtl:text-5xl">{localize(copy.h1, locale)}</h1>
           <p className="mt-5 text-base leading-8 text-muted-foreground">{localize(copy.intro, locale)}</p>
           <nav className="mt-6 flex flex-wrap gap-2" aria-label={localize(copy.h1, locale)}>
             {serviceContents.map((service) => (

@@ -1,5 +1,6 @@
 import Link from "next/link"
 import Image from "next/image"
+import { ArrowUpRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export type PortfolioCardProps = {
@@ -24,43 +25,48 @@ export function PortfolioCard({ href, title, categories, image, imageAlt, classN
     : rawSrc
 
   const content = (
-    <div
-      className={cn(
-        "group relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-border/50 transition-transform duration-500 hover:-translate-y-1",
-        className
-      )}
-      data-cursor-variant="portfolio"
-    >
-      <Image
-        src={imageSrc}
-        alt={imageAlt || title}
-        fill
-        sizes="(max-width: 640px) 340px, (max-width: 1280px) 50vw, 420px"
-        loading="lazy"
-        quality={70}
-        unoptimized={imageSrc.endsWith(".gif")}
-        className="object-cover transition-transform duration-700 group-hover:scale-110"
-      />
+    <div className={cn("group", className)} data-cursor-variant="portfolio">
+      <div
+        data-portfolio-frame
+        className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.75rem] bg-muted ring-1 ring-foreground/8 transition-shadow duration-500 group-hover:shadow-[0_30px_60px_-25px_rgb(163_0_152/0.45)]"
+      >
+        {/* The wider wrapper leaves room for the sideways parallax on the homepage row. */}
+        <div data-portfolio-image className="absolute inset-y-0 -inset-x-[8%]">
+          <Image
+            src={imageSrc}
+            alt={imageAlt || title}
+            fill
+            sizes="(max-width: 640px) 90vw, (max-width: 1024px) 60vw, 640px"
+            loading="lazy"
+            quality={70}
+            unoptimized={imageSrc.endsWith(".gif")}
+            draggable={false}
+            className="object-cover transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+          />
+        </div>
+      </div>
 
-      <div className="absolute bottom-4 left-4 right-4 group-hover:translate-y-2 group-hover:scale-105 transition-transform duration-500">
-        <div
-          className="rounded-xl border border-white/15 bg-black/65 p-4 text-white shadow-2xl"
-          style={{
-            WebkitBackdropFilter: "blur(16px) saturate(160%)",
-            backdropFilter: "blur(16px) saturate(160%)",
-          }}
-        >
-          <div className="line-clamp-1 text-lg font-semibold tracking-tight">{title}</div>
+      <div className="flex items-center justify-between gap-4 px-1 pt-5">
+        <div className="min-w-0">
+          <div className="line-clamp-1 text-xl font-semibold tracking-tight md:text-2xl">{title}</div>
           {renderedCategories ? (
-            <div className="mt-1 line-clamp-1 text-sm opacity-90">{renderedCategories}</div>
+            <div className="mt-1 line-clamp-1 text-sm text-muted-foreground">{renderedCategories}</div>
           ) : null}
         </div>
+        {/* The arrow is swapped for a second one flying in from below on hover. */}
+        <span
+          aria-hidden
+          className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-full border transition-colors duration-300 group-hover:border-brand-purple group-hover:bg-brand-purple group-hover:text-white rtl:-scale-x-100"
+        >
+          <ArrowUpRight className="col-start-1 row-start-1 size-5 transition-transform duration-500 ease-out group-hover:-translate-y-8 group-hover:translate-x-8" />
+          <ArrowUpRight className="col-start-1 row-start-1 size-5 -translate-x-8 translate-y-8 transition-transform duration-500 ease-out group-hover:translate-x-0 group-hover:translate-y-0" />
+        </span>
       </div>
     </div>
   )
 
   return href ? (
-    <Link href={href} key={`card-${title}`} data-animate data-cursor-variant="portfolio" className="cursor-none">
+    <Link href={href} key={`card-${title}`} data-animate data-cursor-variant="portfolio" className="block cursor-none rounded-[1.75rem]">
       {content}
     </Link>
   ) : (

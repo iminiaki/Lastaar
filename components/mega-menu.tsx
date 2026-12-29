@@ -3,6 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
+import { motion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import type { Locale } from "@/lib/i18n"
 import type { MegaMenuService } from "@/lib/services"
@@ -38,6 +39,7 @@ export function MegaMenuPanel({
   base,
   services,
   onNavigate,
+  open,
 }: {
   id: string
   locale: Locale
@@ -45,6 +47,7 @@ export function MegaMenuPanel({
   base: string
   services: MegaMenuService[]
   onNavigate: () => void
+  open: boolean
 }) {
   const t = COPY[locale] ?? COPY.en
 
@@ -54,12 +57,17 @@ export function MegaMenuPanel({
       role="region"
       aria-label={t.label}
       dir={rtl ? "rtl" : "ltr"}
-      className="overflow-hidden rounded-3xl border bg-background/95 shadow-2xl shadow-black/10 backdrop-blur-xl dark:shadow-black/40"
+      className="overflow-hidden rounded-3xl border bg-background shadow-2xl shadow-black/10 dark:shadow-black/40"
     >
       <div className="grid lg:grid-cols-12">
         <ul className="grid gap-1 p-3 sm:grid-cols-2 lg:col-span-8">
-          {services.map((service) => (
-            <li key={service.slug}>
+          {services.map((service, i) => (
+            <motion.li
+              key={service.slug}
+              initial={false}
+              animate={open ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+              transition={open ? { type: "spring", stiffness: 320, damping: 26, delay: 0.04 + i * 0.045 } : { duration: 0.12 }}
+            >
               <Link
                 href={service.href}
                 onClick={onNavigate}
@@ -82,7 +90,7 @@ export function MegaMenuPanel({
                   <span className="mt-1 block text-[11px] font-medium text-brand-accent">{service.startingPrice}</span>
                 </span>
               </Link>
-            </li>
+            </motion.li>
           ))}
         </ul>
 
