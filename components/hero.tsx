@@ -1,14 +1,16 @@
 "use client"
 
 import Link from "next/link"
-import { Fragment, useRef, type CSSProperties, type ReactNode } from "react"
+import { Fragment, useMemo, useRef, type CSSProperties, type PointerEvent, type ReactNode } from "react"
 import { ArrowRight, Sparkles } from "lucide-react"
+import { motion, useMotionValueEvent, useSpring, useTransform } from "motion/react"
 import { Button } from "@/components/ui/button"
-import { HeroBuild } from "@/components/hero-build"
-import { HeroDots } from "@/components/hero-dots"
+import { HeroTiles } from "@/components/hero-tiles"
+import { HeroTunnel, TUNNEL_START } from "@/components/hero-tunnel"
 import { CountUp } from "@/components/motion/count-up"
 import { Magnetic } from "@/components/motion/magnetic"
 import { useGsapScope } from "@/hooks/use-gsap-scope"
+import { useReducedMotionSafe } from "@/hooks/use-reduced-motion-safe"
 import type { Locale } from "@/lib/i18n"
 
 /** A headline word that rises out of its line as the page paints. */
@@ -45,44 +47,61 @@ export function Hero({
 }) {
   const rootRef = useRef<HTMLDivElement>(null)
 
-  // The intro is CSS (.hero-word, .hero-in in globals.css), so it starts with the first paint, before this runs.
+  const reduced = useReducedMotionSafe()
+  const tunnel = useMemo(() => ({ ...TUNNEL_START }), [])
+  // Where the pointer is, -1 to 1. Every layer reads it and moves by its own depth.
+  const x = useSpring(0, { stiffness: 60, damping: 18 })
+  const y = useSpring(0, { stiffness: 60, damping: 18 })
+  const copyX = useTransform(x, (v) => v * 10)
+  const copyY = useTransform(y, (v) => v * 8)
+  useMotionValueEvent(x, "change", (v) => void (tunnel.x = v))
+  useMotionValueEvent(y, "change", (v) => void (tunnel.y = -v))
+
+  const look = (e: PointerEvent<HTMLElement>) => {
+    if (reduced || e.pointerType !== "mouse") return
+    x.set((e.clientX / window.innerWidth) * 2 - 1)
+    y.set((e.clientY / window.innerHeight) * 2 - 1)
+  }
+
+  // The copy arrives with CSS (.hero-word, .hero-in in globals.css) from the first paint, before this runs.
   useGsapScope(rootRef, (gsap, root, isDesktop) => {
-    gsap.to("[data-hero-drift]", {
-      xPercent: (i) => [14, -18, 12][i % 3],
-      yPercent: (i) => [18, -12, -16][i % 3],
-      scale: (i) => [1.15, 1.25, 0.9][i % 3],
-      duration: (i) => 9 + i * 2,
-      ease: "sine.inOut",
-      repeat: -1,
-      yoyo: true,
-    })
+    // The layers close in around the headline, then keep drifting towards the viewer.
+    const zoom = { intro: TUNNEL_START.zoom, out: 1 }
+    const turn = { intro: TUNNEL_START.turn, out: 0 }
+    const travel = { drift: 0, out: 0 }
+    const apply = () => {
+      tunnel.zoom = zoom.intro * zoom.out
+      tunnel.turn = turn.intro + turn.out
+      tunnel.travel = travel.drift + travel.out
+    }
+    gsap.ticker.add(apply)
+    gsap.to(zoom, { intro: 1, duration: 2.2, ease: "expo.out" })
+    gsap.to(turn, { intro: 0, duration: 2.8, ease: "expo.out" })
+    gsap.to(travel, { drift: "+=100", duration: 700, ease: "none", repeat: -1 })
     gsap.fromTo("[data-hero-scroll]", { yPercent: -100 }, { yPercent: 200, duration: 1.8, ease: "power2.inOut", repeat: -1 })
 
-    // Leaving the hero: the copy falls behind while the window turns to face you and comes closer.
-    const out = { trigger: root, start: "top top", end: "bottom top", scrub: true }
-    gsap.to("[data-hero-copy]", { y: isDesktop ? 120 : 40, ease: "none", scrollTrigger: out })
-    gsap.to("[data-hero-pose]", { rotateX: 0, rotateY: 0, rotateZ: 0, scale: isDesktop ? 1.1 : 1, ease: "none", scrollTrigger: out })
-    if (isDesktop) gsap.to("[data-hero-stage]", { y: 40, ease: "none", scrollTrigger: out })
-    gsap.to("[data-hero-glow]", { yPercent: 30, opacity: 0.3, ease: "none", scrollTrigger: out })
+    // Scrolling flies through the tunnel: the nearest things pass first, and only the open centre is left.
+    const out = gsap.timeline({
+      defaults: { ease: "none", duration: 1 },
+      scrollTrigger: { trigger: root, start: "top top", end: isDesktop ? "bottom bottom" : "bottom top", scrub: 0.6 },
+    })
+    out
+      .to(zoom, { out: isDesktop ? 8 : 2.6, ease: "power2.in" }, 0)
+      .to(turn, { out: 0.7 }, 0)
+      .to(travel, { out: 1.5 }, 0)
+      .to("[data-hero-more]", { opacity: 0, duration: 0.15 }, 0)
+    gsap.utils.toArray<HTMLElement>("[data-hero-tile]").forEach((el) => {
+      const depth = Number(el.dataset.heroTile)
+      const box = el.getBoundingClientRect()
+      const from = box.left + box.width / 2 - window.innerWidth / 2
+      const up = box.top + box.height / 2 - window.innerHeight / 2
+      out.to(el.querySelector("[data-fly]"), { x: from * depth * 0.9, y: up * depth * 0.9, scale: 1 + depth, rotate: depth * 14, duration: 0.8, ease: "power1.in" }, 0)
+    })
+    if (isDesktop) out.to("[data-hero-copy]", { scale: 1.5, ease: "power2.in", duration: 0.75 }, 0)
+      .to("[data-hero-copy]", { opacity: 0, duration: 0.25 }, 0.32)
+      .set("[data-hero-copy]", { pointerEvents: "none" }, 0.55)
 
-    if (window.matchMedia("(pointer: coarse)").matches) return
-    // quickTo avoids spawning a new tween on every mousemove.
-    const blobs = gsap.utils.toArray<HTMLElement>("[data-hero-blob]").map((el, i) => ({
-      x: gsap.quickTo(el, "x", { duration: 1.2 + i * 0.3, ease: "power2.out" }),
-      y: gsap.quickTo(el, "y", { duration: 1.2 + i * 0.3, ease: "power2.out" }),
-      reach: [70, -55, 40][i % 3],
-    }))
-    const onMove = (e: MouseEvent) => {
-      const rect = root.getBoundingClientRect()
-      const rx = (e.clientX - rect.left) / rect.width - 0.5
-      const ry = (e.clientY - rect.top) / rect.height - 0.5
-      for (const b of blobs) {
-        b.x(rx * b.reach)
-        b.y(ry * b.reach)
-      }
-    }
-    root.addEventListener("mousemove", onMove, { passive: true })
-    return () => root.removeEventListener("mousemove", onMove)
+    return () => gsap.ticker.remove(apply)
   })
 
   // The closing words carry the promise in every language: "business", «رشد واقعی», «أعمالك».
@@ -92,32 +111,12 @@ export function Hero({
   const accent = words.slice(-accentCount)
 
   return (
-    <section ref={rootRef} className="relative isolate flex min-h-[100svh] items-center overflow-hidden">
+    <section ref={rootRef} onPointerMove={look} className="hero-track relative isolate">
+      <div className="hero-screen relative flex min-h-[100svh] items-center overflow-hidden">
+        <HeroTunnel state={tunnel} still={reduced} className="absolute inset-0 -z-10 size-full" />
 
-      {/* ── Background layers ─────────────────────────────────── */}
-      <div
-        data-hero-glow
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(#000_55%,transparent)]"
-      >
-        <HeroDots className="absolute inset-0 size-full" />
-        {/* Brand light: each patch drifts on its own and leans towards the pointer. */}
-        <div data-hero-blob className="absolute -top-[22rem] -start-[12rem]">
-          <div data-hero-drift className="size-[44rem] rounded-full bg-[radial-gradient(circle,rgb(163_0_152/0.34),transparent_66%)] dark:bg-[radial-gradient(circle,rgb(163_0_152/0.5),transparent_66%)]" />
-        </div>
-        <div data-hero-blob className="absolute -end-[14rem] top-[6rem]">
-          <div data-hero-drift className="size-[46rem] rounded-full bg-[radial-gradient(circle,rgb(58_48_220/0.26),transparent_66%)] dark:bg-[radial-gradient(circle,rgb(58_48_220/0.42),transparent_66%)]" />
-        </div>
-        <div data-hero-blob className="absolute -top-[14rem] start-[42%]">
-          <div data-hero-drift className="size-[32rem] rounded-full bg-[radial-gradient(circle,rgb(195_89_188/0.28),transparent_66%)]" />
-        </div>
-      </div>
-
-      {/* ── Main grid ─────────────────────────────────────────── */}
-      <div className="container relative mx-auto grid items-center gap-14 px-4 pt-32 pb-24 lg:grid-cols-[1fr_1.12fr] lg:gap-14 lg:pt-28 lg:pb-20">
-
-        {/* Left column — copy */}
-        <div data-hero-copy className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-start">
+        <motion.div style={{ x: copyX, y: copyY }} className="container relative mx-auto px-4 pt-44 pb-32 lg:pt-24 lg:pb-16">
+        <div data-hero-copy className="mx-auto flex max-w-5xl flex-col items-center gap-6 text-center lg:gap-[min(1.5rem,2.6svh)]">
 
           {/* Eyebrow badge */}
           <span
@@ -132,7 +131,7 @@ export function Hero({
           {/* Headline */}
           <h1
             data-hero-title
-            className="text-balance text-[clamp(2.7rem,1.6rem+3.9vw,5.5rem)] lg:text-[min(1.6rem+3.9vw,5.5rem,10.4svh)] lg:rtl:text-[min(1.4rem+3.5vw,4.75rem,9.4svh)] font-extrabold leading-[1.02] tracking-[-0.04em] rtl:text-[clamp(2.4rem,1.4rem+3.5vw,4.75rem)] rtl:leading-[1.35] rtl:tracking-normal"
+            className="text-balance text-[clamp(2.7rem,1.6rem+3.9vw,5.5rem)] lg:text-[min(1rem+4.9vw,6.5rem,12svh)] lg:rtl:text-[min(1rem+4.6vw,6rem,11.5svh)] font-extrabold leading-[1.02] tracking-[-0.04em] rtl:text-[clamp(2.4rem,1.4rem+3.5vw,4.75rem)] rtl:leading-[1.35] rtl:tracking-normal"
           >
             {lead.map((word, i) => (
               <Fragment key={i}>
@@ -171,7 +170,7 @@ export function Hero({
           {/* Subtitle */}
           <p
             data-hero-subtitle
-            className="max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg lg:text-xl lg:leading-relaxed rtl:leading-loose"
+            className="max-w-2xl text-pretty text-base leading-relaxed text-foreground/75 sm:text-lg lg:text-xl lg:leading-relaxed rtl:leading-loose"
           >
             {subtitle}
           </p>
@@ -197,12 +196,12 @@ export function Hero({
           <div
             data-hero-stats
             style={{ "--d": "0.6s" } as CSSProperties}
-            className="hero-in mt-1 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-foreground/10 pt-6 sm:gap-x-10 lg:justify-start"
+            className="hero-in mt-1 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-foreground/10 pt-6 sm:gap-x-10"
           >
             {stats.map((s) => (
-              <div key={s.label} className="flex flex-col items-center gap-0.5 lg:items-start">
+              <div key={s.label} className="flex flex-col items-center gap-0.5">
                 <CountUp value={s.value} className="text-3xl font-bold tracking-tight sm:text-4xl" />
-                <span className="text-xs font-medium text-muted-foreground">
+                <span className="text-xs font-medium text-foreground/70">
                   {s.label}
                 </span>
               </div>
@@ -210,19 +209,17 @@ export function Hero({
           </div>
         </div>
 
-        <div data-hero-stage className="w-full px-3 pb-6 sm:px-8 lg:w-full lg:pb-0 lg:ps-0 lg:pe-10 xl:w-[104%] xl:pe-0">
-          <div className="hero-window-in [perspective:1700px]">
-            <HeroBuild locale={locale} />
-          </div>
-        </div>
-      </div>
+        </motion.div>
+
+        <HeroTiles x={x} y={y} />
 
       {/* Scroll indicator */}
-      <div className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 select-none flex-col items-center gap-2 lg:flex">
-        <span className="text-xs text-muted-foreground">{scroll}</span>
+      <div data-hero-more className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 select-none flex-col items-center gap-2 lg:flex [@media(max-height:720px)]:hidden">
+        <span className="text-xs font-medium text-foreground/70">{scroll}</span>
         <div className="h-9 w-px overflow-hidden bg-foreground/10">
           <div data-hero-scroll className="h-1/2 w-full bg-brand-purple dark:bg-brand-purple-light" />
         </div>
+      </div>
       </div>
     </section>
   )
